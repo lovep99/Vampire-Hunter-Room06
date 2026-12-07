@@ -1,0 +1,73 @@
+Assets/Chapters/Courtyard/ThirdParty/Ivy20261111/LowPolyIvy.mat
+Assets/Chapters/Courtyard/ThirdParty/Ivy20261111/low-poly-ivy.fbx
+Assets/Chapters/Courtyard/ThirdParty/Ivy20261111/low-poly-ivy.prefab
+Assets/Chapters/Courtyard/ThirdParty/Ivy20261111/textures/ivy.png
+Assets/Chapters/Courtyard/ThirdParty/Ivy20261111/textures/ivy_normal.png
+Assets/Chapters/Courtyard/ThirdParty/NewAssets20261111/hooded-figure-statue/hooded-figure-statue_Mesh.asset
+Assets/Chapters/Courtyard/ThirdParty/NewAssets20261111/hooded-figure-statue/textures/gltf_embedded_0.jpeg
+Assets/Chapters/Courtyard/ThirdParty/NewAssets20261111/materials/Hooded_figure_statue.mat
+Assets/Chapters/Courtyard/ThirdParty/NewAssets20261111/prefabs/hooded-figure-statue.prefab
+Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_Diffuse_2k.jpg
+Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_nor_gl_2k.jpg
+Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_Diffuse_2k.jpg
+Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_nor_gl_2k.jpg
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/gothic-architectural-structures/source/GothicStructures.fbx
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/gothic-architectural-structures/textures/Bogen_n.jpg
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/gothic-architectural-structures/textures/Bogen_t.jpg
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/gothic-architectural-structures/textures/GothCol_n-srgb.jpeg
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/gothic-architectural-structures/textures/GothCol_t.jpeg
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/Gothic_arch.mat
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/Gothic_arch_MetallicSmoothness.png
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/Gothic_column.mat
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/Gothic_column_MetallicSmoothness.png
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/StonePillar_low.mat
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/materials/StonePillar_low_MetallicSmoothness.png
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/prefabs/gothic-arch-bay.prefab
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/prefabs/stone-pillar.prefab
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/stone-pillar/source/StonePillar_low.fbx
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/stone-pillar/textures/StonePillar_low_BaseColor.png
+Assets/Chapters/Courtyard/ThirdParty/Stonework20261111/stone-pillar/textures/StonePillar_low_Normal.png
+Assets/Chapters/LibraryHall/Generated/Carpet.png
+Assets/Chapters/LibraryHall/Materials/Detail_Gothic_Column_1.mat
+Assets/Chapters/LibraryHall/Materials/Detail_Gothic_Column_2.mat
+Assets/Chapters/LibraryHall/Materials/Detail_Gothic_Column_3.mat
+Assets/Chapters/LibraryHall/Materials/Detail_Monastery_Floor.mat
+Assets/Chapters/LibraryHall/Materials/Detail_Open_Book.mat
+Assets/Chapters/LibraryHall/Materials/Hall_Carpet.mat
+Assets/Chapters/LibraryHall/Materials/Hall_Carved_Pale.mat
+Assets/Chapters/LibraryHall/Materials/Hall_Mossy_Stone.mat
+Assets/Chapters/LibraryHall/Materials/Hall_Wall_Ashlar.mat
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/book/None_albedo.jpg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/book/None_normal.png
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/book/OpenBook.obj
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete01.fbx
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete01_n.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete01_t.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete02.fbx
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete02_n.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete02_t.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete03.fbx
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete_03_n.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/columns/GothiColumn-Concrete_03_t.jpeg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/floor/monastery_stone_floor_diff_1k.jpg
+Assets/Chapters/LibraryHall/ThirdParty/LibraryDetail20261117/floor/monastery_stone_floor_nor_gl_1k.exr
+Assets/Demo/CathedralTest/Generated/Cathedral stone.mat
+Assets/Demo/CathedralTest/Generated/Chandelier iron.mat
+Assets/Demo/CathedralTest/Generated/DoorEntrance Left.asset
+Assets/Demo/CathedralTest/Generated/DoorEntrance Right.asset
+Assets/Demo/CathedralTest/Generated/DoorEntrance oak and iron.mat
+Assets/Demo/CathedralTest/Generated/Stained glass.mat
+Assets/Demo/CathedralTest/Source/SM_DoorEntranceCastle_AO.png
+Assets/Demo/CathedralTest/Source/SM_DoorEntranceCastle_Albedo.png
+Assets/Demo/CathedralTest/Source/SM_DoorEntranceCastle_Normal.png
+Assets/Demo/CathedralTest/Source/SigilsVault_LICENSE.txt
+Assets/Demo/CathedralTest/Source/altar_01.fbx
+Assets/Demo/CathedralTest/Source/chandelier_01.fbx
+Assets/Demo/CathedralTest/Source/chandelier_diffuse_1024x1024.png
+Assets/Demo/CathedralTest/Source/flying_buttress_01.fbx
+Assets/Demo/CathedralTest/Source/trim_sheet_1024x1024.png
+Assets/Demo/CathedralTest/Source/vault_large_01.fbx
+Assets/Demo/CathedralTest/Source/wall_rose_window_01.fbx
+Assets/Demo/CathedralTest/Source/wall_window_01.fbx
+Assets/Demo/CathedralTest/Source/window_diffuse_1024x1024.png
+Assets/Demo/CathedralTest/Source/window_emission_1024x1024.png

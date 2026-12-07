@@ -1,0 +1,287 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &172599264921973820
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2851920889812296434}
+  - component: {fileID: 5159155592815150966}
+  - component: {fileID: 7337461512276449444}
+  - component: {fileID: 4595213596418889426}
+  - component: {fileID: 1948982938852591061}
+  - component: {fileID: 799725862582174872}
+  m_Layer: 9
+  m_Name: DuelKeeper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2851920889812296434
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7659996354651503854}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!143 &5159155592815150966
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.8
+  m_Radius: 0.32
+  m_SlopeLimit: 50
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.035
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &7337461512276449444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab2f32b8057470b8b78a6c3109bbf8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Room06Duel.ThroneRoomVisualAnimator
+  animator: {fileID: 4372408980085401236}
+--- !u!114 &4595213596418889426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0121780725d4b2cab4515937d16163a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Room06Duel.ThroneRoomPresentation
+  mentor: 1
+--- !u!114 &1948982938852591061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24e5b45ba45f5af89f128ef09cff5997, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VampireCombatTest.CombatFighter
+  player: 0
+  kind: 0
+  label: Crimson Keeper
+  motion: {fileID: 799725862582174872}
+  weapon: {fileID: 0}
+  body: {fileID: 5159155592815150966}
+  attacks: []
+  idle: zombie idle
+  walk: walking
+  run: zombie running
+  hit: zombie reaction hit
+  stagger: zombie stumbling
+  death: Death
+  intro: 
+  maxHealth: 110
+  health: 110
+  stamina: 100
+  arena: {fileID: 0}
+  moveInput: {x: 0, y: 0, z: 0}
+  sprint: 0
+  target: {fileID: 0}
+  guardStyle: 0
+  hasControl: 0
+  beast: {fileID: 0}
+  ChapterStunUntil: 0
+--- !u!114 &799725862582174872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 172599264921973820}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59a289c41cdd5d74a3eb0038798334a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VampireCombatTest.CombatMotion
+  actor: {fileID: 4372408980085401236}
+  library: []
+--- !u!1 &3514355246353140089
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2237346344972350005}
+  m_Layer: 0
+  m_Name: Dagger Grip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2237346344972350005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3514355246353140089}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.6610315, y: 0.6610315, z: 0.25107247, w: 0.2510725}
+  m_LocalPosition: {x: 0.03, y: 0.134, z: -0.016}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1934407923523909647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7910431341688609541
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2851920889812296434}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7520100684144184798, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.07396396
+      objectReference: {fileID: 0}
+    - target: {fileID: -7520100684144184798, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.00930419
+      objectReference: {fileID: 0}
+    - target: {fileID: -131761456609737084, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.10374229
+      objectReference: {fileID: 0}
+    - target: {fileID: -131761456609737084, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.012873216
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_Name
+      value: Reference Vampire Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: b149be54a3aa57d5aa1075af974a12e8, type: 2}
+    - target: {fileID: 5866666021909216657, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111781155169087978, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111781155169087978, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8111781155169087978, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 657bf79e9c1256d1bacf6316dc816479, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -639763325267172598, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2237346344972350005}
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+--- !u!4 &1934407923523909647 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -639763325267172598, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+  m_PrefabInstance: {fileID: 7910431341688609541}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &4372408980085401236 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+  m_PrefabInstance: {fileID: 7910431341688609541}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7659996354651503854 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b0a637f554955744a6e1d1c48750e2a0, type: 3}
+  m_PrefabInstance: {fileID: 7910431341688609541}
+  m_PrefabAsset: {fileID: 0}

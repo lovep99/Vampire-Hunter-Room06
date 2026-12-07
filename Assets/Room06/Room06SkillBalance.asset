@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dac25e09a25419fb048808423da0b3f, type: 3}
+  m_Name: Room06SkillBalance
+  m_EditorClassIdentifier: Assembly-CSharp::Room06CombatSkills
+  holyWater:
+    title: Holy Water
+    damage: 28
+    bp: 0
+    corruption: 0
+    cooldown: 3.2
+    windup: 0.3
+    reach: 2.4
+  bloodBurst:
+    title: Blood Burst
+    damage: 34
+    bp: 25
+    corruption: 12
+    cooldown: 4.5
+    windup: 0
+    reach: 7
+  silverDash:
+    title: Silver Dash
+    damage: 24
+    bp: 0
+    corruption: 0
+    cooldown: 2.5
+    windup: 0.14
+    reach: 4.2
+  bloodMist:
+    title: Blood Mist Dash
+    damage: 0
+    bp: 20
+    corruption: 8
+    cooldown: 0
+    windup: 0
+    reach: 3

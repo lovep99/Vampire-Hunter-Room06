@@ -1,0 +1,78 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class Room06ThirdPersonGate
+{
+    const string Active="Room06ThirdPersonGate.Active",Deadline="Room06ThirdPersonGate.Deadline",Failed="Room06ThirdPersonGate.Failed";
+    static Room06ThirdPersonGate()
+    {
+        EditorApplication.update+=Poll;
+        Application.logMessageReceived+=(message,trace,type)=>
+        {
+            if(SessionState.GetBool(Active,false) && (type==LogType.Exception || type==LogType.Error || type==LogType.Assert))
+                SessionState.SetBool(Failed,true);
+        };
+    }
+    public static void PrepareAndRun(){Room06Build.CreateScene();Run();}
+    public static void Run()
+    {
+        ConfigureEditorIndexing(false);
+        if(!File.Exists(Room06Build.ScenePath))throw new FileNotFoundException("Build the native third-person chapel scene first.");
+        string output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../.room06-update/thirdperson-20261207/qa-output"));
+        Directory.CreateDirectory(output);
+        Environment.SetEnvironmentVariable("ROOM06_SAVE_DIRECTORY",Path.Combine(output,"save-"+Guid.NewGuid().ToString("N")));
+        Environment.SetEnvironmentVariable("ROOM06_THIRDPERSON_QA_OUTPUT",output);
+        SessionState.SetBool(Active,true);SessionState.SetBool(Failed,false);
+        SessionState.SetFloat(Deadline,(float)EditorApplication.timeSinceStartup+600);
+        Room06ThirdPersonDriver.Finished=Room06ThirdPersonDriver.Passed=false;
+        EditorSceneManager.OpenScene(Room06Build.ScenePath);
+        Room06QualityDriver.SetResolution(1600,900);
+        EditorApplication.EnterPlaymode();
+    }
+    static void Poll()
+    {
+        if(!SessionState.GetBool(Active,false))return;
+        if(Room06ThirdPersonDriver.Finished)
+        {
+            SessionState.SetBool(Active,false);
+            ConfigureEditorIndexing(true);
+            EditorApplication.Exit(Room06ThirdPersonDriver.Passed && !SessionState.GetBool(Failed,false) ? 0 : 2);
+        }
+        else if(EditorApplication.timeSinceStartup>SessionState.GetFloat(Deadline,float.MaxValue))
+        {
+            Debug.LogError("ROOM06_THIRDPERSON_QA TIMEOUT");SessionState.SetBool(Active,false);ConfigureEditorIndexing(true);EditorApplication.Exit(3);
+        }
+        else if(EditorApplication.isPlaying && !UnityEngine.Object.FindFirstObjectByType<Room06ThirdPersonDriver>())
+            new GameObject("Native third-person chapter verification").AddComponent<Room06ThirdPersonDriver>();
+    }
+    // Unity 6000.6's delayed editor search index can throw before gameplay starts.
+    // Temporarily disable only startup indexing, restoring its prior preference;
+    // all actual engine/game errors still fail the gate.
+    static void ConfigureEditorIndexing(bool restore)
+    {
+        var type = Type.GetType("UnityEditor.Search.SearchSettings, UnityEditor.QuickSearchModule");
+        var property = type?.GetProperty("indexOnEditorStartup", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        if (property == null || !property.CanWrite) return;
+        const string key = "Room06ThirdPersonGate.PreviousStartupIndexing";
+        if (restore)
+        {
+            if (SessionState.GetBool(key + ".Saved", false))
+                property.SetValue(null, SessionState.GetBool(key, false));
+            SessionState.SetBool(key + ".Saved", false);
+        }
+        else
+        {
+            SessionState.SetBool(key, (bool)property.GetValue(null));
+            SessionState.SetBool(key + ".Saved", true);
+            property.SetValue(null, false);
+        }
+        type.GetMethod("Save", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.Invoke(null, null);
+    }
+}
+#endif

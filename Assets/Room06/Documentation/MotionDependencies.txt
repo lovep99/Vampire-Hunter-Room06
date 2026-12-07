@@ -1,0 +1,80 @@
+Assets/Creep Horror Creature/Meshes/Creep_mesh.fbx
+Assets/Creep Horror Creature/Textures/tex2/Creep_BaseColor.png
+Assets/Creep Horror Creature/Textures/tex2/occlusion.png
+Assets/Demo/Characters/HoodedRogueReview/Hooded Rogue.mat
+Assets/Demo/Characters/HoodedRogueReview/HoodedRogueReview.controller
+Assets/Demo/Characters/HoodedRogueReview/MixamoSwordMotions/Rifle Block.fbx
+Assets/Demo/Characters/HoodedRogueReview/MixamoSwordMotions/Sheathing Sword.fbx
+Assets/Demo/Characters/HoodedRogueReview/MixamoSwordMotions/Sword Combo.fbx
+Assets/Demo/Characters/HoodedRogueReview/MixamoSwordMotions/Sword Death.fbx
+Assets/Demo/Characters/HoodedRogueReview/MixamoSwordMotions/Withdrawing Sword.fbx
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/BaseColor.png
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/Hooded Rogue Grip Mesh.asset
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/Hunter Sword.mat
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/MetallicSmoothness.png
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/Normal.png
+Assets/Demo/Characters/HoodedRogueReview/ReviewSword/UserSword.obj
+Assets/Demo/Characters/HoodedRogueReview/SwordMotions/sword_idle.fbx
+Assets/Demo/Characters/HoodedRogueReview/SwordMotions/sword_light_a.fbx
+Assets/Demo/Characters/HoodedRogueReview/SwordMotions/sword_light_a_rec.fbx
+Assets/Demo/Characters/HoodedRogueReview/SwordMotions/sword_regular_combo.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Ch10_body URP.mat
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Ch10_body1 URP.mat
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Ch10_nonPBR.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/walking (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/walking.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie agonizing.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie attack.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie headbutt.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie idle (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie idle (3).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie idle (4).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie idle.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie kicking (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie kicking.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie punching (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie punching.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie reaction hit (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie reaction hit.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie running.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie scratch idle.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie stand up (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie stand up (3).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie stand up.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie stumbling.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie transition (2).fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie transition.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Motions/zombie turn.fbx
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Textures/Ch10_1001_Diffuse.png
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Textures/Ch10_1001_Normal.png
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Textures/Ch10_1002_Diffuse.png
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Textures/Ch10_1002_Normal.png
+Assets/Demo/Characters/HoodedRogueReview/ZombiePack/ZombiePackReview.controller
+Assets/Demo/Characters/HoodedRogueReview/hooded-rogue-rigged.fbx
+Assets/Demo/Characters/HoodedRogueReview/hooded-rogue-rigged_basecolor.jpg
+Assets/Demo/Characters/HoodedRogueReview/hooded-rogue-rigged_normal.jpg
+Assets/Demo/Characters/Hunter/Hunter_Attack.anim
+Assets/Demo/Characters/Hunter/Hunter_Death.anim
+Assets/Demo/Characters/Hunter/Hunter_Dodge.anim
+Assets/Demo/Characters/Hunter/Hunter_Hit.anim
+Assets/Demo/Characters/Hunter/Idle.anim
+Assets/Demo/Characters/Hunter/Run.anim
+Assets/Demo/Characters/Hunter/Walk.anim
+Assets/Demo/CombatTest_20261129/ArenaFloor.mat
+Assets/Demo/CombatTest_20261129/BloodBeast/Beast_Pounce.anim
+Assets/Demo/CombatTest_20261129/BloodBeast/Beast_Recoil.anim
+Assets/Demo/CombatTest_20261129/BloodBeast/BloodBeast_Normal.png
+Assets/Demo/CombatTest_20261129/BloodBeast/BloodBeast_URP.mat
+Assets/Demo/CombatTest_20261129/BloodBeastBrain.cs
+Assets/Demo/CombatTest_20261129/CombatArena.cs
+Assets/Demo/CombatTest_20261129/CombatCameraRig.cs
+Assets/Demo/CombatTest_20261129/CombatFighter.cs
+Assets/Demo/CombatTest_20261129/CombatMotion.cs
+Assets/Demo/CombatTest_20261129/CombatTest_20261129.unity
+Assets/Demo/CombatTest_20261129/CombatWeapon.cs
+Assets/Demo/CombatTest_20261129/Dodgecollisiontest.mat
+Assets/Demo/CombatTest_20261129/Eastwall.mat
+Assets/Demo/CombatTest_20261129/Lineofsighttestpillar.mat
+Assets/Demo/CombatTest_20261129/Northwall.mat
+Assets/Demo/CombatTest_20261129/Southwall.mat
+Assets/Demo/CombatTest_20261129/Westwall.mat

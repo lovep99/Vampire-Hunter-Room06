@@ -1,0 +1,856 @@
+{
+  "entries": [
+    {
+      "en": "FALLEN HUNTER",
+      "zh": "堕落猎人"
+    },
+    {
+      "en": "THE HUNTER",
+      "zh": "猎人"
+    },
+    {
+      "en": "VITALITY",
+      "zh": "生命"
+    },
+    {
+      "en": "BLOOD",
+      "zh": "血能"
+    },
+    {
+      "en": "CORRUPTION",
+      "zh": "腐化"
+    },
+    {
+      "en": " corruption awaiting victory",
+      "zh": " 点腐化将在胜利后结算"
+    },
+    {
+      "en": "RUINED CHAPEL",
+      "zh": "破败礼拜堂"
+    },
+    {
+      "en": "STRIKE INCOMING",
+      "zh": "敌人即将攻击"
+    },
+    {
+      "en": "GUARDING",
+      "zh": "格挡中"
+    },
+    {
+      "en": "STAMINA",
+      "zh": "体力"
+    },
+    {
+      "en": "Blood Mist Dash",
+      "zh": "血雾冲刺"
+    },
+    {
+      "en": "Blood Burst",
+      "zh": "血爆"
+    },
+    {
+      "en": "Holy Water",
+      "zh": "圣水"
+    },
+    {
+      "en": "Silver Dash",
+      "zh": "银刃冲刺"
+    },
+    {
+      "en": "Sword combo",
+      "zh": "剑术连招"
+    },
+    {
+      "en": "SPACE  Roll    ·    RMB  Guard",
+      "zh": "空格 翻滚    ·    右键 格挡"
+    },
+    {
+      "en": "H  Tincture  ×",
+      "zh": "H  治疗药 ×"
+    },
+    {
+      "en": "    ·    F  Regenerate",
+      "zh": "    ·    F 血液再生"
+    },
+    {
+      "en": "Sheathe",
+      "zh": "收剑"
+    },
+    {
+      "en": "Draw",
+      "zh": "拔剑"
+    },
+    {
+      "en": "    ·    SHIFT  Run",
+      "zh": "    ·    Shift 奔跑"
+    },
+    {
+      "en": "MMB  Unlock    ·    WHEEL  Target",
+      "zh": "中键 解除锁定    ·    滚轮 切换目标"
+    },
+    {
+      "en": "MMB  Lock    ·    WHEEL  Zoom",
+      "zh": "中键 锁定    ·    滚轮 缩放"
+    },
+    {
+      "en": "J  Journal",
+      "zh": "J  日记"
+    },
+    {
+      "en": "TAB  Skills",
+      "zh": "Tab  技能"
+    },
+    {
+      "en": "READY",
+      "zh": "就绪"
+    },
+    {
+      "en": "HOLD E   Absorb essence",
+      "zh": "长按 E   吸收精华"
+    },
+    {
+      "en": "Hunter's vigil",
+      "zh": "猎人守夜灯"
+    },
+    {
+      "en": "Purification font",
+      "zh": "净化圣泉"
+    },
+    {
+      "en": "Altar of vows",
+      "zh": "双誓祭坛"
+    },
+    {
+      "en": "Elias's last record",
+      "zh": "伊莱亚斯的最后手记"
+    },
+    {
+      "en": "Hunter's training rack",
+      "zh": "猎人训练架"
+    },
+    {
+      "en": "Bell tower stair",
+      "zh": "钟楼阶梯"
+    },
+    {
+      "en": "Throne room doors",
+      "zh": "王座大厅之门"
+    },
+    {
+      "en": "Blood ritual hall",
+      "zh": "血祭大厅"
+    },
+    {
+      "en": "The bell tower",
+      "zh": "钟楼"
+    },
+    {
+      "en": "The ritual hall",
+      "zh": "血祭大厅"
+    },
+    {
+      "en": "Broken Faith",
+      "zh": "破碎的信仰"
+    },
+    {
+      "en": "Return to the chapel",
+      "zh": "返回礼拜堂"
+    },
+    {
+      "en": "Replay chapter…",
+      "zh": "重玩本章…"
+    },
+    {
+      "en": "This route leads to the adjacent chapter. Your progress in the chapel has been saved.",
+      "zh": "此出口通向相邻章节。当前独立版仅包含礼拜堂，进度已经保存。"
+    },
+    {
+      "en": "Hunter's field guide",
+      "zh": "猎人手册"
+    },
+    {
+      "en": "WASD or click the floor to move. Click a foe to pursue and strike. Click a relic to approach it, or press E nearby.",
+      "zh": "使用 WASD 或点击地面移动。点击敌人会追击并连续攻击。点击遗物自动靠近，或靠近后按 E 互动。"
+    },
+    {
+      "en": "Aim with the mouse. Q casts your first skill. R uses your dash. C performs the sword combo. Hold right mouse to guard. Space rolls, Shift runs, and V draws or sheathes the blade. Middle mouse locks a visible enemy.",
+      "zh": "用鼠标瞄准，Q 施放技能，R 冲刺，C 使用剑术连招。按住鼠标右键格挡，空格翻滚，Shift 奔跑，V 收拔剑，中键锁定可见敌人。"
+    },
+    {
+      "en": "H drinks a tincture. F channels blood regeneration. Hold E beside a fallen foe's essence to absorb it.",
+      "zh": "H 喝治疗药，F 引导血液再生。靠近战后精华长按 E 吸收。按 M 查看章节地图。"
+    },
+    {
+      "en": "Resume",
+      "zh": "继续游戏"
+    },
+    {
+      "en": "Field journal",
+      "zh": "调查日记"
+    },
+    {
+      "en": "Change skills",
+      "zh": "更换技能"
+    },
+    {
+      "en": "Restart chapter…",
+      "zh": "重新开始本章…"
+    },
+    {
+      "en": "Quit to desktop",
+      "zh": "退出游戏"
+    },
+    {
+      "en": "CHAPTER COMPLETE",
+      "zh": "章节完成"
+    },
+    {
+      "en": "BROKEN FAITH  /  CHAPTER V",
+      "zh": "破碎的信仰  /  第五章"
+    },
+    {
+      "en": "Chapter V   /   Broken Faith",
+      "zh": "第五章   /   破碎的信仰"
+    },
+    {
+      "en": "Enter the chapel",
+      "zh": "进入礼拜堂"
+    },
+    {
+      "en": "The stairs climb out of the ritual hall. Above them, winter light spills through a broken rose window. Beneath the altar lies a wet coat, cut for a hunter. You know the stitch inside its collar.",
+      "zh": "你沿阶梯离开血祭大厅。冬日的光穿过破损的玫瑰窗，落在祭坛下湿透的猎人外套上。你认得衣领内侧的针脚。"
+    },
+    {
+      "en": "Elias came here after the infection. Find out why he left.",
+      "zh": "感染之后，伊莱亚斯曾来过这里。查明他离开的原因。"
+    },
+    {
+      "en": "Could not write the chapel save. Check available disk space.",
+      "zh": "无法保存章节进度，请检查可用磁盘空间。"
+    },
+    {
+      "en": "Vigil lamp",
+      "zh": "守夜灯"
+    },
+    {
+      "en": "Your mark holds in the wax. This is your chapel checkpoint.",
+      "zh": "蜡上仍留着你的印记。这里是本章的复活检查点。"
+    },
+    {
+      "en": "You trim the wick. A thin flame settles beneath the hunter's crest.",
+      "zh": "你修剪灯芯，细小的火苗在猎人徽记下安稳地亮起。"
+    },
+    {
+      "en": "Checkpoint secured. Health restored: ",
+      "zh": "检查点已激活。恢复生命："
+    },
+    {
+      "en": "Adjust skills",
+      "zh": "调整技能"
+    },
+    {
+      "en": "Continue",
+      "zh": "继续"
+    },
+    {
+      "en": "Leave it for later",
+      "zh": "留待之后使用"
+    },
+    {
+      "en": "Leave undecided",
+      "zh": "暂不选择"
+    },
+    {
+      "en": "Leave",
+      "zh": "离开"
+    },
+    {
+      "en": "The baptismal font",
+      "zh": "净化圣泉"
+    },
+    {
+      "en": "Your fingers meet cold stone. The last measure of consecrated water is gone.",
+      "zh": "指尖触到冰冷的石面，最后一份圣水已经用尽。"
+    },
+    {
+      "en": "The water draws away from your hand. The blood has taken root beyond its reach.",
+      "zh": "圣水远离你的手。血的侵蚀已深到它无法净化的地方。"
+    },
+    {
+      "en": "One measure of consecrated water remains. The fever in your wrist eases when you reach for it.",
+      "zh": "盆中还剩一份圣水。伸手靠近时，手腕的灼热稍稍减轻。"
+    },
+    {
+      "en": "Purify now to remove up to 18 committed Corruption. The font can be used once.",
+      "zh": "净化可减少最多 18 点已结算腐化。圣泉仅能使用一次。"
+    },
+    {
+      "en": "Use the water",
+      "zh": "使用圣水"
+    },
+    {
+      "en": "Font spent. Corruption reduced by ",
+      "zh": "圣泉已用尽。腐化减少："
+    },
+    {
+      "en": "Altar of the two vows",
+      "zh": "双誓祭坛"
+    },
+    {
+      "en": "The silver clasp is fastened around your wrist. The chalice has turned to dust.",
+      "zh": "银扣扣在你的手腕上，血杯已化为尘埃。"
+    },
+    {
+      "en": "A dark ring stains the empty chalice. Your pulse answers it once.",
+      "zh": "空杯边缘留下一圈暗红。你的脉搏回应了一下。"
+    },
+    {
+      "en": "The chalice grants +18 maximum Blood and +25% damage. It adds 12 Corruption.",
+      "zh": "血杯：血能上限 +18，伤害 +25%，腐化 +12。"
+    },
+    {
+      "en": "The silver clasp has gone cold. The chalice still answers you.",
+      "zh": "银扣已经冰冷，血杯仍回应着你。"
+    },
+    {
+      "en": "Blood vow: +18 maximum Blood and +25% damage. Your Corruption remains at its limit.",
+      "zh": "血之誓约：血能上限 +18，伤害 +25%。腐化仍锁定在上限。"
+    },
+    {
+      "en": "Take the blood vow",
+      "zh": "接受血之誓约"
+    },
+    {
+      "en": "Hunters fastened a silver clasp before the vigil. Elias left a second offering beside it.",
+      "zh": "猎人在守夜前佩戴银扣。伊莱亚斯在旁边留下了另一份祭品。"
+    },
+    {
+      "en": "The clasp grants +12 maximum health, +10% damage and removes up to 8 Corruption.",
+      "zh": "银扣：生命上限 +12，伤害 +10%，腐化最多减少 8 点。"
+    },
+    {
+      "en": "You may take only one vow.",
+      "zh": "两种誓约只能选择一种，本次章节内不可更改。"
+    },
+    {
+      "en": "Wear the silver clasp",
+      "zh": "佩戴银扣"
+    },
+    {
+      "en": "Drink from the chalice",
+      "zh": "饮下血杯"
+    },
+    {
+      "en": "Vigil vow recorded. Your silver clasp holds.",
+      "zh": "守夜誓约已立。银扣扣紧了你的手腕。"
+    },
+    {
+      "en": "Blood vow recorded. The chalice is spent.",
+      "zh": "血之誓约已立。杯中已空。"
+    },
+    {
+      "en": "A first entry, in the small, even hand you remember.",
+      "zh": "第一篇记录，仍是你熟悉的细小而工整的字迹。"
+    },
+    {
+      "en": "\"The font eased the shaking again. There is time to finish the cure. Tomorrow I shall return the key to the village elder.\"",
+      "zh": "“圣泉再次缓解了颤抖。还有时间完成解药。明天，我会把钥匙还给村中长老。”"
+    },
+    {
+      "en": "The same date has been scratched out twice.",
+      "zh": "同一个日期被划掉了两次。"
+    },
+    {
+      "en": "\"The fever took three more this winter. If one life buys the strength to spare a hundred, how can I refuse it?\"",
+      "zh": "“这个冬天，高热又夺走了三个人。如果一条生命能换来拯救百人的力量，我怎能拒绝？”"
+    },
+    {
+      "en": "Below the entry is an order for the north gate to be opened after dark.",
+      "zh": "记录下方是一道命令：入夜之后，打开北门。"
+    },
+    {
+      "en": "The last sheet lists villagers by name. Next to each, a time.",
+      "zh": "最后一页逐个列出村民的名字，每个名字旁都写着一个时间。"
+    },
+    {
+      "en": "\"They would refuse if I asked. I shall bear the decision for them.\"",
+      "zh": "“若是征求他们的意见，他们必然拒绝。我会替他们承担这个决定。”"
+    },
+    {
+      "en": "He came back to this font. He knew where the cure lay. Then he signed the order. You fold the list and put it inside your coat.",
+      "zh": "他曾回到这座圣泉。他知道解药在哪里，却仍签署了命令。你折起名单，放进外套内侧。"
+    },
+    {
+      "en": "Last vigil of Elias Voss   /   ",
+      "zh": "伊莱亚斯·沃斯的最后守夜   /   "
+    },
+    {
+      "en": " of 3",
+      "zh": " / 3 页"
+    },
+    {
+      "en": "Turn the page",
+      "zh": "翻到下一页"
+    },
+    {
+      "en": "Close the book",
+      "zh": "合上手记"
+    },
+    {
+      "en": "Hunter's practice rack",
+      "zh": "猎人训练架"
+    },
+    {
+      "en": "Three notches on the frame match the mark on Elias's coat. His open register rests on the lectern across the nave.",
+      "zh": "架上的三道刻痕与伊莱亚斯外套上的标记一致。他打开的手记就在中殿另一侧的讲经台上。"
+    },
+    {
+      "en": "A strip of vellum diagrams a hunter stepping through a blood seal. You recognise the footwork, then see where Elias changed it.",
+      "zh": "羊皮纸画着一名穿越血封印的猎人。你认得这套步法，也看出了伊莱亚斯修改的部分。"
+    },
+    {
+      "en": "Learn Blood Mist Dash. It costs ",
+      "zh": "学习血雾冲刺。每次消耗 "
+    },
+    {
+      "en": " Blood and adds ",
+      "zh": " 点血能，增加 "
+    },
+    {
+      "en": " Corruption on release.",
+      "zh": " 点腐化。"
+    },
+    {
+      "en": "Trace the blood mark",
+      "zh": "描摹血印，学习步法"
+    },
+    {
+      "en": "Equipped in slot B. Stand close to the red seal, point beyond it, then press R.",
+      "zh": "已装备到 R 技能槽。站在红色封印前，鼠标指向另一侧地面，再按 R。"
+    },
+    {
+      "en": "You pass through enemies and wound them along your path. The first instant protects you. Your ordinary dodge offers longer protection. ",
+      "zh": "血雾能穿过敌人并造成路径伤害，起步瞬间有短暂保护；普通翻滚的保护时间更长。"
+    },
+    {
+      "en": "Solid stone stops both movements. Only the marked blood seal yields to mist.",
+      "zh": "实体石墙会挡住两种冲刺，只有标记的血封印能被血雾穿过。"
+    },
+    {
+      "en": "Try the seal",
+      "zh": "前往封印"
+    },
+    {
+      "en": "Practice rack: Blood restored to ",
+      "zh": "训练架：血能补充至 "
+    },
+    {
+      "en": " for one seal crossing.",
+      "zh": "，可用于穿越一次封印。"
+    },
+    {
+      "en": "The bell stair",
+      "zh": "钟楼阶梯"
+    },
+    {
+      "en": "Someone has cut the shape of a medicine vial into the newel post. Above it, Elias wrote: ",
+      "zh": "有人在楼梯立柱上刻下药瓶的形状。上方是伊莱亚斯的留言："
+    },
+    {
+      "en": "\"Read the marks on the clock before you ring.\"\n\nA lead on another antidote fragment. The bell tower is optional.",
+      "zh": "“敲钟前，先读懂钟面上的刻痕。”\n\n这是另一块解药碎片的线索。钟楼属于可选的相邻章节。"
+    },
+    {
+      "en": "Take the bell stair",
+      "zh": "前往钟楼"
+    },
+    {
+      "en": "Stay in the chapel",
+      "zh": "留在礼拜堂"
+    },
+    {
+      "en": "The crypt stair",
+      "zh": "地下墓穴阶梯"
+    },
+    {
+      "en": "The stair descends to the Blood Ritual Hall. From there you can retrace your steps to the Library and its sealed archive.",
+      "zh": "阶梯通向下方的血祭大厅。从那里可以沿原路返回图书馆及其封闭档案室。"
+    },
+    {
+      "en": "Descend to the crypt",
+      "zh": "返回血祭大厅"
+    },
+    {
+      "en": "The north seal holds. Learn Blood Mist Dash at the practice rack.",
+      "zh": "北侧封印尚未打开。先到训练架学习血雾冲刺。"
+    },
+    {
+      "en": "The throne passage",
+      "zh": "王座通道"
+    },
+    {
+      "en": "A draft carries the smell of iron from the upper hall. The list of names weighs against your chest.",
+      "zh": "一阵带着铁锈气味的风从上层大厅吹来。胸口的名单仿佛沉了几分。"
+    },
+    {
+      "en": "Continue toward Elias. You can still return to the bell stair or the Library before committing to the final confrontation.",
+      "zh": "继续追寻伊莱亚斯。在最终对峙之前，你仍可返回钟楼阶梯或图书馆。"
+    },
+    {
+      "en": "Continue to the Throne Room",
+      "zh": "前往王座大厅"
+    },
+    {
+      "en": "Read Elias's register",
+      "zh": "重读伊莱亚斯的手记"
+    },
+    {
+      "en": "Close",
+      "zh": "关闭"
+    },
+    {
+      "en": "Hunter's equipment",
+      "zh": "猎人装备"
+    },
+    {
+      "en": "Fallen form binds both slots to blood. Corruption is capped.",
+      "zh": "堕落形态将两个技能槽锁定为血系，腐化已达上限。"
+    },
+    {
+      "en": "Aim Q at the ground. Aim R in the direction you want to travel. Swap each slot independently outside combat.",
+      "zh": "用鼠标指向地面释放 Q，指向前进方向释放 R。战斗外可分别切换两个槽位的技能。"
+    },
+    {
+      "en": "Equip Holy Water",
+      "zh": "装备圣水"
+    },
+    {
+      "en": "Equip Blood Burst",
+      "zh": "装备血爆"
+    },
+    {
+      "en": "Equip Silver Dash",
+      "zh": "装备银刃冲刺"
+    },
+    {
+      "en": "Equip Blood Mist Dash",
+      "zh": "装备血雾冲刺"
+    },
+    {
+      "en": " Learn Blood Mist Dash at the practice rack.",
+      "zh": " 请先到训练架学习血雾冲刺。"
+    },
+    {
+      "en": "(no Blood cost)",
+      "zh": "（不消耗血能）"
+    },
+    {
+      "en": "(unlearned)",
+      "zh": "（尚未学习）"
+    },
+    {
+      "en": " BP, +",
+      "zh": " 血能，+"
+    },
+    {
+      "en": " C)",
+      "zh": " 腐化）"
+    },
+    {
+      "en": "Start a fresh chapter?",
+      "zh": "重新开始本章？"
+    },
+    {
+      "en": "This replaces the chapel save, including your vow, purification, discoveries and opened seal. This cannot be undone.",
+      "zh": "这会重置本章存档，包括誓约、净化、调查、战斗与封印进度。此操作无法撤销。语言设置会保留。"
+    },
+    {
+      "en": "Keep playing",
+      "zh": "继续当前进度"
+    },
+    {
+      "en": "Replace save and restart",
+      "zh": "确认重置并重新开始"
+    },
+    {
+      "en": "Temporary Fallen. Victory will bind this form.",
+      "zh": "进入临时堕落。赢得这场战斗后，堕落将永久生效。"
+    },
+    {
+      "en": "Permanent Fallen. The chapel's holy rites are closed to you.",
+      "zh": "永久堕落。你已无法接受礼拜堂的神圣仪式。"
+    },
+    {
+      "en": "Drinking tincture",
+      "zh": "正在喝治疗药"
+    },
+    {
+      "en": "Blood regeneration",
+      "zh": "血液再生"
+    },
+    {
+      "en": "Absorbing essence",
+      "zh": "正在吸收精华"
+    },
+    {
+      "en": "Returning to the chapel",
+      "zh": "正在返回检查点"
+    },
+    {
+      "en": "Approach the essence, then hold E to absorb it.",
+      "zh": "靠近精华，长按 E 吸收。"
+    },
+    {
+      "en": "The way is blocked.",
+      "zh": "道路被阻挡。"
+    },
+    {
+      "en": "That skill is recovering.",
+      "zh": "技能正在冷却。"
+    },
+    {
+      "en": "Study the hunter's training rack to learn Blood Mist Dash.",
+      "zh": "先调查猎人训练架，学习血雾冲刺。"
+    },
+    {
+      "en": "Insufficient blood for ",
+      "zh": "血能不足，无法施放："
+    },
+    {
+      "en": "No room to dash there.",
+      "zh": "这个方向没有足够的冲刺空间。"
+    },
+    {
+      "en": "Aim at visible chapel ground.",
+      "zh": "请瞄准可见且无遮挡的地面。"
+    },
+    {
+      "en": "Tincture consumed. The infection weakens its effect.",
+      "zh": "已使用治疗药。感染削弱了药效。"
+    },
+    {
+      "en": "Blood regeneration complete.",
+      "zh": "血液再生完成。"
+    },
+    {
+      "en": "The essence restored vitality and blood.",
+      "zh": "精华恢复了生命与血能。"
+    },
+    {
+      "en": "Blood regeneration requires 9 BP and a ready skill.",
+      "zh": "血液再生需要 9 点血能，且技能冷却完成。"
+    },
+    {
+      "en": "Fallen blood rejects tinctures.",
+      "zh": "堕落之血排斥治疗药。"
+    },
+    {
+      "en": "No tinctures remain.",
+      "zh": "治疗药已用尽。"
+    },
+    {
+      "en": "The blood seal bars the way.",
+      "zh": "血封印挡住了去路。"
+    },
+    {
+      "en": "There is no clear path to that place.",
+      "zh": "暂时无法到达该位置。"
+    },
+    {
+      "en": "WASD or click to move. E examines relics. Hold right mouse to guard. Esc opens controls.",
+      "zh": "WASD 或点击地面移动；E 调查；按住右键格挡；M 地图；Esc 设置与操作说明。"
+    },
+    {
+      "en": "Not enough stamina",
+      "zh": "体力不足"
+    },
+    {
+      "en": "Not enough stamina.",
+      "zh": "体力不足。"
+    },
+    {
+      "en": "Guard broken",
+      "zh": "格挡被击破"
+    },
+    {
+      "en": "Guard broken!",
+      "zh": "格挡被击破！"
+    },
+    {
+      "en": "Recovering",
+      "zh": "收招中"
+    },
+    {
+      "en": "Weapon is sheathed",
+      "zh": "武器尚未拔出"
+    },
+    {
+      "en": "Chapel blood thrall",
+      "zh": "礼拜堂血仆"
+    },
+    {
+      "en": "Blood beast",
+      "zh": "血兽"
+    },
+    {
+      "en": "Chapel trial",
+      "zh": "礼拜堂战斗"
+    },
+    {
+      "en": "Chapter map",
+      "zh": "章节地图"
+    },
+    {
+      "en": "Map — M",
+      "zh": "地图 — M"
+    },
+    {
+      "en": "South forecourt",
+      "zh": "南侧前庭"
+    },
+    {
+      "en": "West archive",
+      "zh": "西侧档案室"
+    },
+    {
+      "en": "East vestry",
+      "zh": "东侧圣器室"
+    },
+    {
+      "en": "Inner sanctum",
+      "zh": "北侧圣所"
+    },
+    {
+      "en": "Central chapel",
+      "zh": "中央礼拜堂"
+    },
+    {
+      "en": "You are here",
+      "zh": "当前位置"
+    },
+    {
+      "en": "Cleared",
+      "zh": "已清理"
+    },
+    {
+      "en": "Uncleared",
+      "zh": "尚未清理"
+    },
+    {
+      "en": "Investigation complete",
+      "zh": "调查完成"
+    },
+    {
+      "en": "Evidence awaits",
+      "zh": "线索待调查"
+    },
+    {
+      "en": "Return to game",
+      "zh": "返回游戏"
+    },
+    {
+      "en": "LANGUAGE",
+      "zh": "语言"
+    },
+    {
+      "en": "English",
+      "zh": "English"
+    },
+    {
+      "en": "M  Map",
+      "zh": "M  地图"
+    },
+    {
+      "en": "North / Throne Room",
+      "zh": "北 / 王座大厅"
+    },
+    {
+      "en": "Supplies",
+      "zh": "补给"
+    },
+    {
+      "en": "Archive register",
+      "zh": "档案登记册"
+    },
+    {
+      "en": "Vestry blood rubbing",
+      "zh": "圣器室血印拓片"
+    },
+    {
+      "en": "The vestry inventory",
+      "zh": "圣器室的清单"
+    },
+    {
+      "en": "Forgotten medicine chest",
+      "zh": "遗落的药箱"
+    },
+    {
+      "en": "Hunter's supply satchel",
+      "zh": "猎人补给袋"
+    },
+    {
+      "en": "The sanctum guardian has fallen. You carry Elias's confession and the knowledge of the mist to the throne room. Your chapel progress has been saved.",
+      "zh": "圣所守卫已经倒下。你带着伊莱亚斯的罪证与血雾步法，走向王座大厅。本章进度已经保存。"
+    },
+    {
+      "en": "Battles won",
+      "zh": "已完成战斗"
+    },
+    {
+      "en": "Trail of the missing",
+      "zh": "失踪者的踪迹"
+    },
+    {
+      "en": "The north passage is guarded. Defeat the sanctum guardian to continue.",
+      "zh": "北侧通道仍有守卫。击败圣所精英后才能继续。"
+    },
+    {
+      "en": "Defeat the courtyard enemies before entering the chapel.",
+      "zh": "先击败前庭的敌人，再进入礼拜堂。"
+    },
+    {
+      "en": "The Blood Ritual Hall yielded one piece of Elias's antidote. His old study in the Library may hold another.",
+      "zh": "你在血祭大厅找到了伊莱亚斯解药的一块碎片。图书馆中的旧书房也许藏着另一块。"
+    },
+    {
+      "en": "Elias's register: he had time for the cure. He chose to take villagers, then claimed the choice was his alone.",
+      "zh": "伊莱亚斯的手记：他本有时间完成解药，却选择带走村民，再宣称由自己承担抉择。"
+    },
+    {
+      "en": "Practice rack: aim past a red seal or an enemy and press R with Blood Mist Dash equipped.",
+      "zh": "训练架：装备血雾冲刺后，鼠标瞄准红色封印或敌人身后的地面，按 R 穿过。"
+    },
+    {
+      "en": "The north seal has opened.",
+      "zh": "北侧封印已经打开。"
+    },
+    {
+      "en": "Optional lead: a vial carved by the west stair points to the Bell Tower. Check the clock marks there.",
+      "zh": "可选线索：西侧阶梯上刻着药瓶，指向钟楼。到那里调查钟面的刻痕。"
+    },
+    {
+      "en": "Current objective: ",
+      "zh": "当前目标："
+    },
+    {
+      "en": "Enemies nearby",
+      "zh": "附近有敌人"
+    },
+    {
+      "en": "Guard exhausted",
+      "zh": "体力耗尽，格挡失效"
+    },
+    {
+      "en": "PARRY",
+      "zh": "招架成功"
+    },
+    {
+      "en": "BLOCK",
+      "zh": "格挡成功"
+    },
+    {
+      "en": "Recovered 35 HP",
+      "zh": "恢复 35 点生命"
+    }
+  ]
+}

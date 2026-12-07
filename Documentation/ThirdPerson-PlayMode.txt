@@ -1,0 +1,208 @@
+Throne-source chapter integration / Unity 6000.6.2f1
+Scope: real Unity Play Mode, physics, renderers and native action methods. Manual movement uses the same native movement path through SetManualInput. OS keyboard/mouse events are not synthesized by this driver.
+Route clearing is labelled SCRIPTED ROUTE. Ordinary enemies receive scripted damage; elite phase advancement calls TakeDamage only during legal vulnerability. These checks are not an unassisted playthrough.
+Real hunter, native motion and third-person camera are bound.
+SOURCE TORCH — active imported prop, supported real materials, safe effects and source rim light.
+The real source handheld torch is active beside the hunter's left hand.
+The held torch adds no colliders or rigidbodies that could interfere with native movement and attacks.
+The actual torch body and active fire renderers use nonmissing, supported shaders instead of the magenta error shader.
+No held-torch smoke or spark object is active around the player or camera.
+The original hunter torch rim light is active and supplies a positive local light contribution.
+A new isolated settings directory starts in Chinese.
+Chinese font is present in the project.
+Chinese action and chapter glyphs exist in the real font.
+Open arrival dialogue renders Chinese.
+The same dialogue switches to English without changing progress.
+00-arrival-cn-1366 renders at 1366 x 768.
+Control returns after dialogue or the native action.
+CAMERA — authored Throne follow, orbit, zoom and real room collision.
+01-forecourt-thirdperson renders at 1600 x 900.
+Hunter remains framed in 01-forecourt-thirdperson.
+02-central-thirdperson renders at 1600 x 900.
+Hunter remains framed in 02-central-thirdperson.
+03-archive-thirdperson renders at 1600 x 900.
+Hunter remains framed in 03-archive-thirdperson.
+04-vestry-thirdperson renders at 1600 x 900.
+Hunter remains framed in 04-vestry-thirdperson.
+05-sanctum-thirdperson renders at 1600 x 900.
+Hunter remains framed in 05-sanctum-thirdperson.
+Default exploration uses a low shoulder view with a readable full-height hunter, not the former isometric framing.
+A ninety-degree orbit rotates the view without rotating or moving the player root.
+New movement intent aligns to the visible view and keeps perpendicular axes.
+Native zoom brings the shoulder camera closer without losing the hunter.
+Collision measurement: camera=(0.771, 1.899, -30.427), actual collider clearance=0.340, anchor distance=2.612, sphere path blocked=False, coarse world AABB contains camera=True.
+A solid obstruction causes camera clearance rather than clipping through the wall or hunter.
+The actual western archive wall and shelves do not contain the orbit camera.
+05b-archive-wall-clearance renders at 1600 x 900.
+Camera/art setup restores fresh chapter state before the behavioral route.
+CHAPTER UI — dialogue, map and free cursor lifecycle.
+The map pauses gameplay and leaves a free visible pointer.
+06-map-cn renders at 1600 x 900.
+Closing the map restores game time without introducing cursor capture.
+Opening and closing the map preserves all chapter progress.
+The journal opens independently of the native J attack binding.
+07-journal-cn-1366 renders at 1366 x 768.
+Control returns after dialogue or the native action.
+The skill page opens independently of the native Tab camera lock.
+08-loadout-en-1366 renders at 1366 x 768.
+Control returns after dialogue or the native action.
+Uncleared wings cannot grant their clues or the main confession.
+cacheSouth gives one durable potion.
+cacheSouth cannot be collected twice.
+The forecourt vigil remains the initial checkpoint.
+Control returns after dialogue or the native action.
+Physical room threshold starts encounter 1.
+Encounter 1 begins with its live authored roster.
+Active native combat blocks story interaction.
+LIVE AI: no stun, disabled components or injected damage until real enemy movement and contact have been observed.
+All live forecourt enemies have complete physical paths to the hunter.
+A real unfrozen enemy walks into striking range.
+A moving native enemy starts an imported attack and its real contact damages the hunter.
+Control returns after dialogue or the native action.
+FIXTURE RESOURCE RESET: heal after the observed enemy hit to isolate subsequent action checks.
+NATIVE ACTIONS: J/K/F/Space/Shift entry methods, real presentation and collision; ordinary AI is stunned only for isolation.
+Encounter targeting binds the native camera to a living selected foe.
+Selecting an enemy does not automatically repeat melee attacks.
+J starts the imported hunter attack pose.
+One native J swing applies a real timed melee contact.
+Control returns after dialogue or the native action.
+A single melee request produces no further swing after its recovery.
+A real incoming hit switches the native presentation into directional hurt.
+An incoming hit cancels the pending J contact before it can damage the enemy.
+Control returns after dialogue or the native action.
+K releases a real silver bolt that reaches the selected opponent.
+Control returns after dialogue or the native action.
+The native timed F deflect becomes available against a live opponent.
+F opens its short source deflection window.
+An injected frontal contact uses the real receive/deflect path and grants two counters.
+Control returns after dialogue or the native action.
+The same timed deflect does not protect against a contact outside its facing arc.
+Control returns after dialogue or the native action.
+Space's native directional dodge enters movement and its invulnerability window.
+Damage received within the actual dodge window is rejected.
+The native dodge physically travels a short controlled distance.
+Damage applies again after dodge invulnerability ends.
+Control returns after dialogue or the native action.
+Shift begins the source jump sequence.
+The native leap moves the physical hunter above the floor and lands back on it.
+Control returns after dialogue or the native action.
+The playable hunter retains a real humanoid skeleton for footwork.
+The left-foot bone exists on the native player presentation.
+Camera-relative manual movement advances the root and the real foot bones rather than sliding a frozen pose.
+Control returns after dialogue or the native action.
+Native impact displacement stays bounded and does not rotate held movement intent.
+09-native-combat-cn renders at 1600 x 900.
+Control returns after dialogue or the native action.
+R starts the native blood burst against a live nearby opponent.
+Native blood burst deals actual radial damage and adds provisional corruption.
+SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
+Encounter 1 persists only after its final opponent is defeated.
+Completed room 1 cannot repeat its first victory reward.
+Control returns after dialogue or the native action.
+The original holy font still purifies only once.
+The existing vow selection persists unchanged.
+Control returns after dialogue or the native action.
+Physical room threshold starts encounter 2.
+Encounter 2 begins with its live authored roster.
+SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
+Encounter 2 persists only after its final opponent is defeated.
+Completed room 2 cannot repeat its first victory reward.
+Control returns after dialogue or the native action.
+The west archive grants only its own preserved clue.
+10-archive-clue-cn-1366 renders at 1366 x 768.
+One clue does not replace the two-wing investigation requirement.
+cacheWest gives one durable potion.
+cacheWest cannot be collected twice.
+Control returns after dialogue or the native action.
+Physical room threshold starts encounter 3.
+Encounter 3 begins with its live authored roster.
+The eastern roster retains its live blood beast.
+SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
+Encounter 3 persists only after its final opponent is defeated.
+Completed room 3 cannot repeat its first victory reward.
+Control returns after dialogue or the native action.
+Both separately guarded evidence items are now secured.
+Both clues unlock all original confession pages.
+Training teaches Q blood mist and advances the existing checkpoint to the seal.
+Control returns after dialogue or the native action.
+Learned Q Blood Mist accepts a free direction.
+The user-requested short blood dash travels approximately three metres (actual 3.00).
+Blood mist respects the real chapel stone wall instead of passing through arbitrary scenery.
+Control returns after dialogue or the native action.
+Native short Q blood mist starts through the original chapel seal.
+Learned Q breaks the original seal even in a legacy save with bloodB=false, then starts the mandatory northern encounter.
+The final encounter begins with the original two sentries.
+SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
+Clearing sentries spawns the live native elite without recording victory.
+The living elite still blocks the chapter exit.
+The first elite attempt closes its real gate behind the hunter.
+Lethal native damage starts the imported collapse presentation.
+Death restores a live hunter at the advanced checkpoint.
+Retry restores the controller and pose, reopens the gate and preserves cleared wings without awarding the elite.
+Control returns after dialogue or the native action.
+Physical room threshold starts encounter 4.
+Encounter 4 begins with its live authored roster.
+SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
+The failed elite battle restarts with both waves intact.
+The mandatory elite closes the physical sanctuary gate only after the hunter enters.
+The native elite rejects damage outside recovery or an earned exposure window.
+The native elite physically approaches and begins its own attack sequence.
+A real elite attack reaches the hunter through the native damage path.
+Taking part in the elite battle does not prematurely award victory.
+11-elite-phase-one-cn renders at 1600 x 900.
+A completed elite attack opens the real phase-one recovery window.
+SCRIPTED ROUTE: advance phase one with legal TakeDamage while IsVulnerable; this is not an unassisted boss clear.
+The scripted phase advance is accepted only inside the native vulnerability window.
+Depleting phase one refills the distinct second health bar and raises the blood lock.
+Control returns after dialogue or the native action.
+Phase two starts with its authored full second health pool.
+Ordinary damage cannot bypass the active native blood lock.
+Awakening positions the hunter on the near side of the breakable blood line.
+12-elite-blood-lock-cn renders at 1600 x 900.
+The actual short Q dash executes toward the elite blood line.
+A real three-metre blood-mist crossing breaks the shield and opens its timed exposure.
+A real K silver bolt damages the elite during the earned post-mist opening.
+13-elite-exposed-cn renders at 1600 x 900.
+The scripted final route settlement still occurs within the actual exposure window.
+SCRIPTED ROUTE: finish remaining phase-two health via legal TakeDamage during the earned Q exposure.
+The final legal damage transaction defeats phase two.
+Only second-phase elite defeat persists the mandatory fourth completion bit.
+All four encounters are settled, the earned essence exists, and the sanctuary gate reopens.
+Control returns after dialogue or the native action.
+Control returns after dialogue or the native action.
+The elite essence accepts the existing absorption channel.
+The completed native elite and absorbed essence cannot farm repeat rewards.
+Control returns after dialogue or the native action.
+World retains interaction marker checkpoint.
+Real navigation and an unobstructed E prompt reach checkpoint with the new player controller.
+World retains interaction marker font.
+Real navigation and an unobstructed E prompt reach font with the new player controller.
+World retains interaction marker altar.
+Real navigation and an unobstructed E prompt reach altar with the new player controller.
+World retains interaction marker record.
+Real navigation and an unobstructed E prompt reach record with the new player controller.
+World retains interaction marker training.
+Real navigation and an unobstructed E prompt reach training with the new player controller.
+World retains interaction marker bell.
+Real navigation and an unobstructed E prompt reach bell with the new player controller.
+World retains interaction marker throne.
+Real navigation and an unobstructed E prompt reach throne with the new player controller.
+World retains interaction marker return.
+Real navigation and an unobstructed E prompt reach return with the new player controller.
+World retains interaction marker archive.
+Real navigation and an unobstructed E prompt reach archive with the new player controller.
+World retains interaction marker vestry.
+Real navigation and an unobstructed E prompt reach vestry with the new player controller.
+World retains interaction marker cacheWest.
+Real navigation and an unobstructed E prompt reach cacheWest with the new player controller.
+World retains interaction marker cacheSouth.
+Real navigation and an unobstructed E prompt reach cacheSouth with the new player controller.
+14-chapter-exit-cn-1366 renders at 1366 x 768.
+The preserved northern dialogue completes the chapter after the mandatory native elite.
+A real scene reload restores all encounters, clues, caches and the consumed elite reward.
+Control returns after dialogue or the native action.
+The isolated interrupted-save fixture opens an unfinished elite transaction.
+Provisional corruption can still enter temporary Fallen during a battle.
+Reloading an interrupted native battle rolls back provisional corruption, preserves spent supplies and releases the gate.
+No runtime errors, exceptions or failed assertions occurred.
+PASS 190 assertions
