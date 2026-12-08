@@ -1,3 +1,7 @@
+// Historical expansion-only harness, retained with its original result files.
+// Its removed blood-ritual boss API belongs to the pre-duel implementation.
+// Run Room06ThirdPersonGate for the current independent warden and full route.
+#if ROOM06_LEGACY_EXPANSION_20261205
 using System;
 using System.IO;
 using UnityEditor;
@@ -44,3 +48,5 @@ public static class Room06ExpansionGate
             new GameObject("Expanded chapel verification").AddComponent<Room06ExpansionDriver>();
     }
 }
+
+#endif

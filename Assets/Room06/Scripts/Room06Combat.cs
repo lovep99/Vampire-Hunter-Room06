@@ -420,7 +420,7 @@ public sealed class Room06Combat : MonoBehaviour
             case 1: requested = new[] { new Vector3(-4,0,-31), new Vector3(4,0,-31), new Vector3(0,0,-26) }; break;
             case 2: requested = new[] { new Vector3(-20,0,-5), new Vector3(-24,0,2) }; break;
             case 3: requested = new[] { new Vector3(20,0,-5), new Vector3(24,0,2), new Vector3(25,0,-7) }; break;
-            case 4: requested = new[] { new Vector3(-1.4f,0,12), new Vector3(1.4f,0,14.5f), new Vector3(0,0,24) }; break;
+            case 4: requested = new[] { new Vector3(-1.4f,0,12), new Vector3(1.4f,0,14.5f), new Vector3(0,0,28.5f) }; break;
             default: return false;
         }
         var positions = new Vector3[requested.Length];
@@ -467,7 +467,7 @@ public sealed class Room06Combat : MonoBehaviour
         return true;
     }
 
-    CombatFighter SpawnFoe(GameObject prefab, Vector3 position, string label, float hp)
+    CombatFighter SpawnFoe(GameObject prefab, Vector3 position, string label, float hp, bool standaloneBoss = false)
     {
         var root = Instantiate(prefab, position, Quaternion.identity);
         var foe = root.GetComponent<CombatFighter>();
@@ -480,10 +480,14 @@ public sealed class Room06Combat : MonoBehaviour
         var target = root.GetComponent<Room06DuelTarget>();
         if (!target) target = root.AddComponent<Room06DuelTarget>();
         target.Bind(this, foe);
-        var navigator = root.AddComponent<Room06EnemyNavigator>();
-        navigator.Bind(this, foe);
+        Room06EnemyNavigator navigator = null;
+        if (!standaloneBoss)
+        {
+            navigator = root.AddComponent<Room06EnemyNavigator>();
+            navigator.Bind(this, foe);
+        }
         var presentation = root.GetComponent<ThroneRoomPresentation>();
-        if (presentation) { navigator.enabled = false; foe.enabled = false; presentation.BindChapter(Context, true); }
+        if (presentation) { if (navigator) navigator.enabled = false; foe.enabled = false; presentation.BindChapter(Context, true); }
         foe.Defeated += EnemyDefeated;
         foe.AttackStarted += attack =>
         {
@@ -509,12 +513,12 @@ public sealed class Room06Combat : MonoBehaviour
         if (nextWaveAt <= 0 || Time.time < nextWaveAt) return;
         nextWaveAt = 0;
         Wave = 2;
-        var boss = SpawnFoe(keeperPrefab, eliteSpawn, L("Crimson Keeper", "赤血守卫"), 246);
+        var boss = SpawnFoe(keeperPrefab, eliteSpawn, L("Crimson Keeper · Bell Warden", "赤血守卫 · 执钟者"), 246, true);
         Elite = boss.gameObject.AddComponent<Room06EliteBrain>();
         Elite.Bind(this, boss, boss.GetComponent<Room06EnemyNavigator>(), story.Notify);
         arena.enemies = foes.ToArray();
-        story.Notify(L("The Crimson Keeper awakens. Red circles mark an incoming blood eruption — move clear before they burst.",
-            "赤血守卫苏醒。地面红圈预示血潮爆发——在爆发前离开标记范围。"));
+        story.Notify(L("The Bell Warden rises. Deflect his sweeps; jump the amber shockwave. Punish his recovery to break his stance.",
+            "执钟者起身。横扫可招架，橙色地波请跳跃躲避；趁收招反击，打破他的架势。"));
     }
     void EnemyDefeated(CombatFighter fallen)
     {

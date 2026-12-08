@@ -5,7 +5,7 @@
 ## 上游工程与代码
 
 - [JeremiahTaorong/Vampire-Hunter](https://github.com/JeremiahTaorong/Vampire-Hunter)，本章基础版本 `03741ed73c16193057a36b09813604dc133231d5`：普通敌人、动作资源、既有地图素材及工程模块。保留原有代码和资源署名。
-- [FANSHU-0826/Vampire-Hunter — finale/throne-room-20261206](https://github.com/FANSHU-0826/Vampire-Hunter/tree/4393f58d4506e08fc0bea1d6588b824172a99db1/ThroneRoomPrototype)，提交 `4393f58d4506e08fc0bea1d6588b824172a99db1`：玩家动作、人物表现、镜头、界面、精英战斗与特效代码来自 `ThroneRoomPrototype`。Room 06 进行了命名空间隔离、章节状态与多敌人适配、URP 适配，并按本章要求缩短血雾位移。
+- [FANSHU-0826/Vampire-Hunter — finale/throne-room-20261206](https://github.com/FANSHU-0826/Vampire-Hunter/tree/4393f58d4506e08fc0bea1d6588b824172a99db1/ThroneRoomPrototype)，提交 `4393f58d4506e08fc0bea1d6588b824172a99db1`：当前玩家动作、人物表现、镜头、界面和技能特效来自 `ThroneRoomPrototype`。Room 06 进行了命名空间隔离、章节状态与多敌人适配、URP 适配，并按本章要求缩短血雾位移。12 月 7 日旧精英曾使用其 Boss 与血锁/觉醒代码；当前执钟者的战斗逻辑和武器表现已独立重做，原参考文件的来源署名仍保留。
 
 上述本地来源没有提供适用于整个仓库的统一 LICENSE，因此这里不将其代码或全部素材重新标为 MIT、CC0 或其他统一许可。更详细的实现来源见 [ASSET_PROVENANCE.md](Assets/Room06/Documentation/ASSET_PROVENANCE.md) 与 [COMBAT_INTEGRATION.md](Assets/Room06/Documentation/COMBAT_INTEGRATION.md)。
 
@@ -23,6 +23,8 @@
 
 本章未导入参考工程的角色语音目录；其语音生成模型的说明不用于给本章其他音频授予许可。
 
+执钟者新增的 `Assets/Room06/Resources/Warden/BellImpact.wav` 为本章原创加法合成音效：由六组衰减正弦分音和短促的滤波噪声敲击声组成，使用本轮 `generate_bell.py` 生成，未使用外部录音或采样。该钟声不属于上述第三方声音作品，其他保留音效的署名继续适用。
+
 ## 动画
 
 依据参考工程 README 的 *Duel motion revision*，下列动作来源为 CC0：
@@ -30,7 +32,7 @@
 | 作者 / 项目 | 来源 | 原许可 | 本章使用 |
 |---|---|---|---|
 | Kay Lousberg / KayKit | [KayKit Character Pack — Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 前进、后退及侧向移动片段；经参考工程导入、Humanoid 重定向和控制器混合，本章复用。 |
-| Kay Lousberg / KayKit | [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `Melee_1H_Attack_Jump_Chop` 空中下劈；经参考工程整理后用于人形精英。 |
+| Kay Lousberg / KayKit | [KayKit Character Animations](https://kaylousberg.itch.io/kaykit-character-animations) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `Melee_1H_Attack_Jump_Chop` 空中下劈；经参考工程整理后曾用于旧人形精英，文件及来源继续保留。当前执钟者采用单独编写的钟槌攻击姿态。 |
 | Quaternius | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) / [作者页面](https://quaternius.com/packs/universalanimationlibrary.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 剑待机等源动作；本章保留参考工程的重定向、混合与程序化姿态层。团队来源中另保留 `Assets/Demo/ThirdParty/QuaterniusHunterAnimations/License.txt`。 |
 
 此处 CC0 说明仅对应这些明确列出的动画来源，不包含工程中的全部模型、Mixamo 文件或其他动画。
@@ -51,6 +53,8 @@
 **Modular Cathedral Kit V1.0**，由 **SigilsVault / Kevin Barany** 创作。[作者页面](https://sigilsvault.itch.io/)，原许可 **CC0**。本章复用原教堂构件并调整材质及摆放。原许可文本保留于 [SigilsVault_LICENSE.txt](Assets/Demo/CathedralTest/Source/SigilsVault_LICENSE.txt)。
 
 ## 其他继承素材及许可记录范围
+
+2026-12-08 新的「赤血守卫·执钟者 / Crimson Keeper · Bell Warden」重组工程已有的 SopaDopa 模块化角色和 Humanoid 骨架：`Hunter_Modular_Armored.prefab` / `Constructor_2_1.fbx`，选用封闭头盔、胸甲和重型肩甲，并沿用现有基础移动/死亡动画。角色基础的原许可继续适用。新战斗逻辑、双手钟槌攻击表现和程序生成的钟槌几何为本章实现；本次没有引入新的外部角色包，也未使用 Elias / Mentor Vampire 作为当前小 Boss 外观。
 
 - Hooded Rogue、Mentor Vampire、Creep Horror Creature、Shirtless Zombie、Mixamo 文件，以及旧演示中的人物和武器：继承自提供的团队工程。本地来源记录不能为这些资源确认一个统一的再分发许可，不能从上面的 CC0 动画署名推导出模型也属于 CC0。
 - `Assets/SopaDopa/URP_Medieval_Fantasy`：团队人物集成记录将其来源记为 Unity Asset Store 的 *Character Constructor: Medieval Fantasy armor / Modular Prototype*（the disaster artist）。本地工程没有随该目录附上可在此重新授予的统一授权文本；原取得渠道的许可及购买记录仍适用。

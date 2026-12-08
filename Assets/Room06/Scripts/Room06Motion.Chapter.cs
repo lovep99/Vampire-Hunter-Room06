@@ -16,6 +16,7 @@ public sealed partial class Room06Motion
     public Func<RaycastHit, bool> InteractClick;
     public Func<bool> InputBlocked, PointerBlocked;
     public ThroneRoomPresentation Presentation => presentationPose;
+    public bool IsAirborne => presentationPose != null && presentationPose.Airborne;
     public float RangedCooldown => Mathf.Max(0, rangedCooldown);
     public float ParryCooldown => Mathf.Max(0, nextParry - Time.time);
     public float BurstCooldown => Mathf.Max(0, bloodBurstCooldown);

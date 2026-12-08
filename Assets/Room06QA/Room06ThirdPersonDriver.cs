@@ -34,9 +34,9 @@ public sealed partial class Room06ThirdPersonDriver : MonoBehaviour
         string previousFailure=Path.Combine(output,"failure.png");
         if(File.Exists(previousFailure))File.Delete(previousFailure);
         log=Path.Combine(output,"ThirdPerson-PlayMode.txt");
-        File.WriteAllText(log,"Throne-source chapter integration / Unity "+Application.unityVersion+"\n");
+        File.WriteAllText(log,"Independent bell warden + third-person chapter regression / Unity "+Application.unityVersion+"\n");
         Record("Scope: real Unity Play Mode, physics, renderers and native action methods. Manual movement uses the same native movement path through SetManualInput. OS keyboard/mouse events are not synthesized by this driver.");
-        Record("Route clearing is labelled SCRIPTED ROUTE. Ordinary enemies receive scripted damage; elite phase advancement calls TakeDamage only during legal vulnerability. These checks are not an unassisted playthrough.");
+        Record("Route clearing is labelled SCRIPTED ROUTE. Ordinary enemies receive scripted damage; warden attack fixtures explicitly reset both actors between isolated cases; route settlement uses scripted TakeDamage against the single health pool. These checks are not an unassisted playthrough.");
         Application.logMessageReceived+=RuntimeLog;
         var stack=new Stack<IEnumerator>();stack.Push(Test());
         while(true)

@@ -161,8 +161,20 @@ public sealed class Room06HUD : MonoBehaviour
             ShadowLabel(new Rect(middle - 260, 84, 520, 23), combat.EncounterStatus, duelSubtitle, Gold);
             if (combat.EncounterId == 4)
             {
-                Fill(new Rect(middle - 11, 111, 8, 3), combat.Wave == 1 ? Gold : Track);
-                Fill(new Rect(middle + 3, 111, 8, 3), combat.Wave == 2 ? Gold : new Color(.56f, .43f, .28f, .55f));
+                if (combat.Elite && combat.Elite.IsAlive)
+                {
+                    var posture = new Rect(middle - 135, 115, 270, 4);
+                    Fill(posture, Track);
+                    Fill(new Rect(posture.x, posture.y, posture.width * combat.Elite.PostureProgress, posture.height),
+                        combat.Elite.IsStaggered ? Ivory : Gold);
+                    ShadowLabel(new Rect(middle - 185, 124, 370, 22), combat.Elite.IsStaggered ?
+                        L("STANCE BROKEN · ATTACK", "架势崩溃 · 趁机进攻") : L("STANCE · DEFLECT / PUNISH RECOVERY", "破势 · 招架 / 收招反击"), duelSubtitle, Gold);
+                }
+                else
+                {
+                    Fill(new Rect(middle - 11, 111, 8, 3), combat.Wave == 1 ? Gold : Track);
+                    Fill(new Rect(middle + 3, 111, 8, 3), combat.Wave == 2 ? Gold : new Color(.56f, .43f, .28f, .55f));
+                }
             }
             DrawReticle(scale);
         }

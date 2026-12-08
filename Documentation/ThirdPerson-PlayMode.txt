@@ -1,6 +1,6 @@
-Throne-source chapter integration / Unity 6000.6.2f1
+Independent bell warden + third-person chapter regression / Unity 6000.6.2f1
 Scope: real Unity Play Mode, physics, renderers and native action methods. Manual movement uses the same native movement path through SetManualInput. OS keyboard/mouse events are not synthesized by this driver.
-Route clearing is labelled SCRIPTED ROUTE. Ordinary enemies receive scripted damage; elite phase advancement calls TakeDamage only during legal vulnerability. These checks are not an unassisted playthrough.
+Route clearing is labelled SCRIPTED ROUTE. Ordinary enemies receive scripted damage; warden attack fixtures explicitly reset both actors between isolated cases; route settlement uses scripted TakeDamage against the single health pool. These checks are not an unassisted playthrough.
 Real hunter, native motion and third-person camera are bound.
 SOURCE TORCH — active imported prop, supported real materials, safe effects and source rim light.
 The real source handheld torch is active beside the hunter's left hand.
@@ -136,37 +136,122 @@ SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured 
 Clearing sentries spawns the live native elite without recording victory.
 The living elite still blocks the chapter exit.
 The first elite attempt closes its real gate behind the hunter.
+BellSlam begins through the real state machine with a readable windup.
+The retry fixture begins a real expanding keeper wave before player death.
+Player death immediately cancels the live keeper's damaging ground wave.
 Lethal native damage starts the imported collapse presentation.
 Death restores a live hunter at the advanced checkpoint.
 Retry restores the controller and pose, reopens the gate and preserves cleared wings without awarding the elite.
+A failed keeper attempt destroys its brain and telegraphs without leaving combat slow motion behind.
 Control returns after dialogue or the native action.
 Physical room threshold starts encounter 4.
 Encounter 4 begins with its live authored roster.
 SCRIPTED ROUTE: ordinary wave clear through CombatFighter.Receive; not measured player attack damage.
 The failed elite battle restarts with both waves intact.
-The mandatory elite closes the physical sanctuary gate only after the hunter enters.
-The native elite rejects damage outside recovery or an earned exposure window.
-The native elite physically approaches and begins its own attack sequence.
-A real elite attack reaches the hunter through the native damage path.
-Taking part in the elite battle does not prematurely award victory.
-11-elite-phase-one-cn renders at 1600 x 900.
-A completed elite attack opens the real phase-one recovery window.
-SCRIPTED ROUTE: advance phase one with legal TakeDamage while IsVulnerable; this is not an unassisted boss clear.
-The scripted phase advance is accepted only inside the native vulnerability window.
-Depleting phase one refills the distinct second health bar and raises the blood lock.
-Control returns after dialogue or the native action.
-Phase two starts with its authored full second health pool.
-Ordinary damage cannot bypass the active native blood lock.
-Awakening positions the hunter on the near side of the breakable blood line.
-12-elite-blood-lock-cn renders at 1600 x 900.
-The actual short Q dash executes toward the elite blood line.
-A real three-metre blood-mist crossing breaks the shield and opens its timed exposure.
-A real K silver bolt damages the elite during the earned post-mist opening.
-13-elite-exposed-cn renders at 1600 x 900.
-The scripted final route settlement still occurs within the actual exposure window.
-SCRIPTED ROUTE: finish remaining phase-two health via legal TakeDamage during the earned Q exposure.
-The final legal damage transaction defeats phase two.
-Only second-phase elite defeat persists the mandatory fourth completion bit.
+Entering the sanctuary closes the physical gate for the mandatory new keeper.
+The independent keeper exposes one 246-point health bar to gameplay and the HUD.
+The keeper has no final-boss presentation component or inherited mentor attack controller.
+The replacement keeper uses its own presentation and a valid animated humanoid skeleton.
+Every rendered keeper skin comes from a replacement model instead of the reserved final-vampire FBX.
+The replacement body uses supported independent materials without missing or Elias vampire surfaces.
+The independent bell hammer is present at a plausible hand grip and character scale.
+LIVE WARDEN AI: observe autonomous footwork and actual incoming damage before any fixture reset.
+The live keeper approaches with moving foot bones rather than sliding a frozen model.
+An autonomous keeper attack reaches and damages the physical hunter through the normal damage path.
+Encounter participation and damage do not prematurely complete the chapter.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+The new armored keeper remains damageable while idle; it no longer rejects every attack outside a final-boss opening.
+Armor reduces ordinary damage without creating a second health pool or an invulnerable blood lock.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+DoubleSweep begins through the real state machine with a readable windup.
+The wide sweep has a visible preparation interval before any damage occurs.
+The hammer head physically moves into the independent sweep windup pose.
+11-warden-sweep-cn renders at 1600 x 900.
+The first sweep applies a real timed hammer contact.
+The first sweep leads into a separately telegraphed delayed backswing.
+The backswing delay does not damage the hunter before its contact frame.
+The two-swing combination ends in a punishable recovery.
+The complete double sweep causes at most one damage transaction per swing.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+DoubleSweep begins through the real state machine with a readable windup.
+A complete double sweep finishes with the hunter beyond its authored warning radius.
+Standing 0.55 metres outside the shared sweep/telegraph radius avoids both real hammer contacts.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+DoubleSweep begins through the real state machine with a readable windup.
+A missed sweep still commits to its recovery.
+Moving behind the locked sweep leaves its damage arc without a last-moment homing turn.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+DoubleSweep begins through the real state machine with a readable windup.
+The deflection fixture reaches the end of a real sweep windup.
+F raises the normal timed guard immediately before the hammer contact.
+An actual hammer contact is deflected into keeper recovery and adds posture damage.
+The successful timed guard avoids damage, grants the existing counter charges and leaves normal game speed.
+The real post-deflection recovery accepts full damage without its ordinary armor reduction.
+Deflection followed by a recovery punish fills posture and produces a sustained kneeling opening.
+12-warden-stagger-cn renders at 1600 x 900.
+The keeper recovers from its finite posture break.
+Recovering posture restores neither health nor a hidden second boss phase.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+The ground-slam fixture reaches its telegraphed impact.
+The normal F guard is active when testing the unblockable slam.
+The orange slam deals actual contact damage through an attempted F guard.
+The core slam and its expanding wave finish before the next attack.
+Core impact and the outgoing ring share one hit allowance and cannot double-hit the standing hunter.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+An out-of-range ground slam completes normally.
+The ground wave does not damage a hunter outside its visible outer range.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+The actual expanding ring reaches the jump timing cue.
+Shift physically lifts the hunter into the air before the ground ring arrives.
+The moving ground ring passes the airborne hunter's radial position.
+A correctly timed physical jump avoids the real ground-wave hit test.
+13-warden-groundwave-cn renders at 1600 x 900.
+The jump fixture ends after the wave dissipates.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+The actual wave approaches close enough for a short invulnerable dodge.
+The native short dodge opens its actual invulnerability window.
+The dodged wave dissipates without being cancelled by the fixture.
+Dodging through the real outgoing wave avoids damage without needing the removed blood lock.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellRush begins through the real state machine with a readable windup.
+The committed short rush ends in its own recovery.
+Sidestepping the telegraphed rush avoids it; the keeper follows the locked lane for at most about 4.5 metres.
+14-warden-rush-recovery-cn renders at 1600 x 900.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellRush begins through the real state machine with a readable windup.
+A rush into a solid physical obstruction stops and recovers.
+The short rush cannot carry the boss or its hit through a solid wall to the hunter.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+Opening the chapter map freezes the keeper windup, movement and all damage in real time.
+Closing the map resumes the same telegraph at normal speed without a skipped impact.
+The resumed attack completes normally after its paused telegraph.
+ISOLATED WARDEN FIXTURE: reset both actors, health and cooldowns before selecting an authored attack.
+The isolated keeper fixture starts from its single 246-point pool and an idle state.
+BellSlam begins through the real state machine with a readable windup.
+The keeper's final attack exposes an actual recovery window.
+The final opening still belongs to the same single health bar.
+SCRIPTED ROUTE SETTLEMENT: apply lethal legal TakeDamage during recovery; this is not an unassisted boss clear.
+A legal damage transaction depletes the keeper's only health pool.
+Depletion ends the keeper immediately and clears its attack/wave state without resurrection, transformation or slow motion.
+The single keeper defeat persists the fourth completion bit and settles the mandatory encounter.
+17-warden-defeated-cn renders at 1600 x 900.
 All four encounters are settled, the earned essence exists, and the sanctuary gate reopens.
 Control returns after dialogue or the native action.
 Control returns after dialogue or the native action.
@@ -205,4 +290,4 @@ The isolated interrupted-save fixture opens an unfinished elite transaction.
 Provisional corruption can still enter temporary Fallen during a battle.
 Reloading an interrupted native battle rolls back provisional corruption, preserves spent supplies and releases the gate.
 No runtime errors, exceptions or failed assertions occurred.
-PASS 190 assertions
+PASS 262 assertions

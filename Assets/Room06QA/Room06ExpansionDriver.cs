@@ -1,3 +1,7 @@
+// Historical expansion-only harness, retained with its original result files.
+// Its removed blood-ritual boss API belongs to the pre-duel implementation.
+// Run Room06ThirdPersonGate for the current independent warden and full route.
+#if ROOM06_LEGACY_EXPANSION_20261205
 #if UNITY_EDITOR
 using System;
 using System.Collections;
@@ -522,4 +526,6 @@ public sealed class Room06ExpansionDriver : MonoBehaviour
         yield return Picture("11-restarted-arrival-en", false);
     }
 }
+#endif
+
 #endif

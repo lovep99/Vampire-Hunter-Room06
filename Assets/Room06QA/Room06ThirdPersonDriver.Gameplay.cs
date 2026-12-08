@@ -160,47 +160,6 @@ public sealed partial class Room06ThirdPersonDriver
         yield return new WaitForSeconds(.25f);yield return Quiet();
     }
 
-    IEnumerator NativeEliteFixture()
-    {
-        var elite=combat.Elite;Warp(new Vector3(0,0,20));
-        yield return Await(()=>combat.EncounterGateClosed,3,"The mandatory elite closes the physical sanctuary gate only after the hunter enters.");
-        int guardedHP=elite.CurrentHealth;
-        Check(!elite.IsVulnerable && !elite.TakeDamage(10) && elite.CurrentHealth==guardedHP,
-            "The native elite rejects damage outside recovery or an earned exposure window.");
-        story.State.hp=story.MaxHP;int heroHP=story.State.hp;
-        Vector3 bossStart=elite.transform.position;
-        yield return Await(()=>elite.NativeAttacks>0 && Vector3.Distance(bossStart,elite.transform.position)>.2f,12,
-            "The native elite physically approaches and begins its own attack sequence.");
-        yield return Await(()=>story.State.hp<heroHP,15,"A real elite attack reaches the hunter through the native damage path.");
-        Check(!story.State.chapterComplete && !story.IsEncounterCleared(4),"Taking part in the elite battle does not prematurely award victory.");
-        yield return Picture("11-elite-phase-one-cn");
-        yield return Await(()=>elite.IsVulnerable && !combat.Busy,10,"A completed elite attack opens the real phase-one recovery window.");
-        Record("SCRIPTED ROUTE: advance phase one with legal TakeDamage while IsVulnerable; this is not an unassisted boss clear.");
-        Check(elite.TakeDamage(elite.CurrentHealth+1),"The scripted phase advance is accepted only inside the native vulnerability window.");
-        yield return Await(()=>elite.Phase==2 && elite.IsLocked,3,"Depleting phase one refills the distinct second health bar and raises the blood lock.");
-        yield return new WaitForSeconds(1.65f);yield return Quiet();
-        Check(elite.CurrentHealth==elite.MaximumHealth && elite.MaximumHealth>guardedHP,
-            "Phase two starts with its authored full second health pool.");
-        int shieldHP=elite.CurrentHealth;
-        Check(!elite.TakeDamage(15) && elite.CurrentHealth==shieldHP,"Ordinary damage cannot bypass the active native blood lock.");
-        Check(hero.transform.position.z<Room06EliteBrain.BloodLockZ,"Awakening positions the hunter on the near side of the breakable blood line.");
-        yield return Picture("12-elite-blood-lock-cn");
-        story.State.bp=story.MaxBP;Vector3 before=hero.transform.position;int broken=elite.BloodLocksBroken;
-        Check(motion.TryBloodMist(Vector3.forward),"The actual short Q dash executes toward the elite blood line.");
-        Check(before.z<Room06EliteBrain.BloodLockZ && hero.transform.position.z>Room06EliteBrain.BloodLockZ &&
-            elite.BloodLocksBroken==broken+1 && !elite.IsLocked && elite.BloodLockExposureRemaining>0,
-            "A real three-metre blood-mist crossing breaks the shield and opens its timed exposure.");
-        yield return new WaitForSeconds(.22f);motion.SelectEnemy(elite.Fighter,false);rig.SetLock(true);
-        shieldHP=elite.CurrentHealth;motion.RangedAttack();
-        yield return Await(()=>elite.CurrentHealth<shieldHP,3,"A real K silver bolt damages the elite during the earned post-mist opening.");
-        yield return Picture("13-elite-exposed-cn",true,1600,900,.1f);
-        Check(elite.IsVulnerable,"The scripted final route settlement still occurs within the actual exposure window.");
-        Record("SCRIPTED ROUTE: finish remaining phase-two health via legal TakeDamage during the earned Q exposure.");
-        Check(elite.TakeDamage(elite.CurrentHealth+1),"The final legal damage transaction defeats phase two.");
-        yield return Await(()=>story.IsEncounterCleared(4) && !story.State.combatInProgress,4,
-            "Only second-phase elite defeat persists the mandatory fourth completion bit.");
-    }
-
     IEnumerator ReachPrompts()
     {
         var path=new NavMeshPath();Vector3 original=hero.transform.position;
@@ -258,15 +217,22 @@ public sealed partial class Room06ThirdPersonDriver
         story.Interact("throne");Check(!story.State.chapterComplete,"The living elite still blocks the chapter exit.");
         Warp(new Vector3(0,0,20));yield return null;yield return null;
         Check(combat.EncounterGateClosed,"The first elite attempt closes its real gate behind the hunter.");
-        yield return new WaitForSeconds(.25f);motion.TakeDamage(10000,combat.Elite.transform);yield return null;
+        var failedElite=combat.Elite;
+        yield return new WaitForSeconds(.25f);
+        BeginWardenAttack(failedElite,Room06EliteBrain.AttackKind.BellSlam);
+        yield return Await(()=>failedElite.WaveActive,3,"The retry fixture begins a real expanding keeper wave before player death.");
+        motion.TakeDamage(10000,failedElite.transform);yield return null;yield return null;
+        Check(!failedElite.WaveActive,"Player death immediately cancels the live keeper's damaging ground wave.");
         Check(motion.Presentation.IsChapterDeathPose,"Lethal native damage starts the imported collapse presentation.");
         yield return Await(()=>hero.Alive && !story.State.combatInProgress,10,"Death restores a live hunter at the advanced checkpoint.");
         Check(!motion.Presentation.IsChapterDeathPose && hero.body.enabled && !combat.EncounterGateClosed &&
             story.State.clearedEncounters==7 && story.PendingC==0 && Vector3.Distance(hero.transform.position,new Vector3(0,0,5))<2,
             "Retry restores the controller and pose, reopens the gate and preserves cleared wings without awarding the elite.");
+        yield return Await(()=>!failedElite && Time.timeScale==1,2,
+            "A failed keeper attempt destroys its brain and telegraphs without leaving combat slow motion behind.");
         yield return EnterRoom(4,new Vector3(0,0,10),2);FreezeFoes();ScriptedWaveClear();
         yield return Await(()=>combat.Wave==2 && combat.Elite && combat.Elite.IsAlive,5,"The failed elite battle restarts with both waves intact.");
-        yield return NativeEliteFixture();
+        yield return WardenEliteFixture();
         Check(story.State.clearedEncounters==15 && story.State.essencePresent && !combat.EncounterGateClosed,
             "All four encounters are settled, the earned essence exists, and the sanctuary gate reopens.");
         yield return Quiet();Warp(story.State.essencePosition);yield return Quiet();

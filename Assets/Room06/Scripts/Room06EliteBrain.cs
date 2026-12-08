@@ -1,798 +1,465 @@
-﻿using UnityEngine;
 using System;
+using UnityEngine;
+using UnityEngine.AI;
 using VampireCombatTest;
-using Room06Duel;
-using System.Collections.Generic;
 
+// The chapel bell warden owns its movement and attacks; CombatFighter is only
+// the chapter's health/target proxy. No throne-room boss behaviours are reused.
+[DefaultExecutionOrder(-5)]
 public sealed class Room06EliteBrain : MonoBehaviour
 {
-    public enum DuelPhase { HunterLegacy, BloodAwakening }
-    enum ActionState { Idle, Windup, Strike, Recovery }
-    enum AttackKind { SwordCombo, DashSlash, HeavyCleave, BloodClaw, BloodRain }
-
-    public ThroneRoomDirector director;
-    public Room06Motion player;
-    public Material bloodLockMaterial;
-    public Material warningMaterial;
-    public Light bloodLight;
-    public int firstPhaseHealth = 110;
-    public int secondPhaseHealth = 136;
-    public float dashTelegraph = 0.88f;
-    public float recoveryDuration = 1.25f;
-
-    int health;
-    DuelPhase phase = DuelPhase.HunterLegacy;
-    ActionState state = ActionState.Idle;
-    CharacterController controller;
-    bool combatActive;
-    bool lockActive;
-    float stateTimer;
-    float phaseClock;
-    float lockCooldown;
-    float exposureTimer;
-    float lockRechargeTime;
-    float windupDuration;
-    int attackCount;
-    public const float BloodLockZ = 26f;
-    const float BloodLockHalfWidth = 5.5f;
-    const float BloodLockExposureDuration = 4.7f;
-    const float BloodLockBreakRecovery = 0.60f;
-    const float AwakenedMeleeScale = 0.88f;
-    const float BloodLockRechargeDuration = 3f;
-    const float BloodRainWarningRadius = 2.3f;
-    const float BloodRainImpactRadius = 1.9f;
-    const float BloodRainInnerRadius = BloodRainImpactRadius + 0.23f;
-    const int BloodRainDamage = 16;
-    GameObject bloodLock;
-    ThroneRoomBloodLockVisuals bloodLockVisuals;
-    GameObject warning;
-    Material lineMaterial;
-    LineRenderer warningOuter;
-    LineRenderer warningInner;
-    LineRenderer warningCharge;
-    readonly Vector3[] animatedCircle = new Vector3[40];
-    Vector3 bloodLightHome;
-    Color bloodLightColor;
-    float bloodLightRange, bloodLightIntensity;
-    Vector3 attackTarget;
-    bool rainAttack;
-    AttackKind attackKind;
-    bool comboFollowup;
-    bool guardCounter;
-    ThroneRoomPresentation presentation;
-
-    public bool IsAlive => health > 0;
-    public bool CombatActive => combatActive;
-    public bool IsLocked => lockActive;
-    public DuelPhase CurrentPhase => phase;
-    public bool IsVulnerable => !lockActive && (state == ActionState.Recovery || exposureTimer > 0f);
-    public bool IsAttacking => state == ActionState.Windup || state == ActionState.Strike;
-    public int CurrentHealth => health;
-    public int MaximumHealth => phase == DuelPhase.HunterLegacy ? firstPhaseHealth : secondPhaseHealth;
-    public float BloodLockExposureRemaining => Mathf.Max(0f, exposureTimer);
-    public float BloodLockExposureProgress => Mathf.Clamp01(exposureTimer / BloodLockExposureDuration);
-    public float BloodLockRechargeRemaining => Mathf.Max(0f, BloodLockRechargeDuration - lockRechargeTime);
-    public bool PlayerInBloodRainWarning => phase == DuelPhase.BloodAwakening && rainAttack
-        && (state == ActionState.Windup || state == ActionState.Strike) && player != null
-        && HorizontalDistance(player.transform.position, attackTarget) <= BloodRainWarningRadius;
-    bool AcceptedPact => director != null && director.StanceChosen && director.AcceptedPower;
-    float BloodClawReach => phase == DuelPhase.BloodAwakening ? 2.35f : 2.2f;
-    float HeavyCleaveReach => phase == DuelPhase.BloodAwakening ? 2.5f : 2.35f;
-    float DashSlashReach => phase == DuelPhase.BloodAwakening ? 2.3f : 2.05f;
-    float DashLungeLimit => phase == DuelPhase.BloodAwakening ? 7f : 6.5f;
+    public enum AttackKind { None, DoubleSweep, BellSlam, BellRush }
+    public enum ActionState { Idle, Windup, Strike, Recovery, Staggered, Dead }
+    public const int WardenHealth = 246;
+    public const float SweepReach = 2.35f, SlamCoreRadius = 2f;
+    public const float WaveMaximumRadius = 6.5f, WaveHalfWidth = .34f;
+    public const float RushMaximumDistance = 4.5f, StaggerDuration = 2.4f;
+    const float SweepStrikeDuration = .34f, SweepContact = SweepStrikeDuration * .4f;
+    const float SlamContact = .14f, WaveDuration = 1.05f, RushSpeed = 8f;
 
     public CombatFighter Fighter { get; private set; }
+    public AttackKind CurrentAttack { get; private set; }
+    public ActionState State { get; private set; } = ActionState.Idle;
+    public int CurrentHealth => health;
+    public int MaximumHealth => WardenHealth;
+    public bool IsAlive => health > 0;
+    public bool CombatActive => combatActive && IsAlive;
+    public bool ParryFocusActive => false;
+    public bool IsVulnerable => State == ActionState.Recovery || State == ActionState.Staggered;
+    public bool IsStaggered => State == ActionState.Staggered;
+    public bool IsAttacking => CombatActive && (State == ActionState.Windup || State == ActionState.Strike);
+    public bool Telegraphing => CombatActive && State == ActionState.Windup;
+    public float AttackProgress => stateDuration > 0 ? Mathf.Clamp01(stateElapsed / stateDuration) : 0;
+    public float RecoveryRemaining => IsVulnerable ? Mathf.Max(0, stateDuration - stateElapsed) : 0;
+    public float WarningRemaining => Telegraphing ? Mathf.Max(0, stateDuration - stateElapsed) : 0;
+    public float PostureProgress => Mathf.Clamp01(posture / 100f);
+    public int SweepStage { get; private set; }
+    public Vector3 AttackDirection { get; private set; } = Vector3.back;
+    public Vector3 AttackOrigin { get; private set; }
+    public Vector3 SlamCenter => AttackOrigin + AttackDirection * 1.1f;
+    public Vector3 Velocity { get; private set; }
+    public bool WaveActive => CombatActive && State == ActionState.Strike && CurrentAttack == AttackKind.BellSlam &&
+        stateElapsed >= SlamContact && stateElapsed <= SlamContact + WaveDuration;
+    public float WaveRadius => CurrentAttack == AttackKind.BellSlam && State == ActionState.Strike ?
+        Mathf.Clamp01((stateElapsed - SlamContact) / WaveDuration) * WaveMaximumRadius : 0;
+    public int NativeAttacks { get; private set; }
+    public int ImpactCount { get; private set; }
+    public int Deflections { get; private set; }
+    public Vector3 LastImpactPoint { get; private set; }
+    public string Intent
+    {
+        get
+        {
+            if (!IsAlive) return L("The bell falls silent", "钟声止息");
+            if (combat && !combat.EncounterGateClosed) return L("Enter the sanctuary to face the bell warden", "进入圣所，迎战执钟者");
+            if (IsStaggered) return L("Posture broken — strike now", "架势崩溃——趁机进攻");
+            if (State == ActionState.Recovery) return L("Recovering — attack to break his posture", "收招破绽——攻击可积累破势");
+            if (IsAttacking)
+            {
+                if (CurrentAttack == AttackKind.DoubleSweep)
+                    return SweepStage == 0 ? L("Bell sweep — deflect or dodge; a return swing follows", "钟槌横扫——可招架或闪避，随后还有回扫") :
+                        L("Delayed return sweep — deflect or dodge", "延迟回扫——招架或闪避");
+                if (CurrentAttack == AttackKind.BellSlam)
+                    return L("Ground wave — jump, dodge or mist through; cannot deflect", "环状地波——跳跃、闪避或血雾穿越；不可招架");
+                return L("Bell rush — leave the marked lane; cannot deflect", "钟槌冲撞——离开标记路径；不可招架");
+            }
+            return health <= WardenHealth * .4f ? L("The wounded warden presses forward", "受创的执钟者加快了攻势") :
+                L("Armoured — punish his recovery or deflect to break posture", "重甲守卫——攻击收招破绽或招架可破势");
+        }
+    }
+
     Room06Combat combat;
+    Room06Motion player;
+    CharacterController controller;
+    Room06DuelTarget target;
+    NavMeshPath path;
+    Vector3[] corners;
+    int corner, health = WardenHealth, sequence;
+    float stateElapsed, stateDuration, posture, lastPostureAt, repathAt;
+    float rushTravel, previousWaveRadius, previousPlayerRadius;
+    bool combatActive, contactReleased, attackResolved;
+    Vector3 spawnPosition;
+    Quaternion spawnRotation;
     Action<string> notify;
-    bool initialized;
-    float awakeningUntil;
-    readonly List<Vector3> marks = new List<Vector3>();
-    public int Phase => phase == DuelPhase.HunterLegacy ? 1 : 2;
-    public int NativeAttacks => attackCount;
-    public int BloodRituals { get; private set; }
-    public int BloodLocksBroken { get; private set; }
-    public bool Telegraphing => state == ActionState.Windup;
-    public float WarningRemaining => Telegraphing ? Mathf.Max(0f, stateTimer) : 0f;
-    public float MarkRadius => BloodRainWarningRadius;
-    public IReadOnlyList<Vector3> MarkPositions => marks;
-    public string Intent => player && player.transform.position.z < 18f ? L("Enter the northern sanctuary", "进入北侧圣所迎战") :
-        lockActive ? L("Blood lock — use Q across the red line", "血锁护盾——用 Q 穿过地面红线") :
-        IsVulnerable ? L("Exposed — strike now", "破绽出现——趁机进攻") :
-        state == ActionState.Windup ? (rainAttack ? L("Blood rain — leave the red circle", "血雨——离开红圈") : L("Incoming strike — deflect or dodge", "攻击将至——弹反或闪避")) :
-        L("Guard raised — wait for an opening", "防御姿态——等待破绽");
-    static string L(string en, string zh) => Room06Localization.Pick(en, zh);
-    bool Awakening => Time.time < awakeningUntil;
+    GameObject telegraphs;
+    LineRenderer warning, wave;
+    Material lineMaterial;
+    readonly Vector3[] ringPoints = new Vector3[65];
+    static readonly Color SweepColor = new Color(.94f, .7f, .23f, .85f);
+    static readonly Color HeavyColor = new Color(1f, .31f, .07f, .9f);
+
+    void Awake()
+    {
+        // NavMeshPath is an engine allocation and cannot be made in a field initializer.
+        path = new NavMeshPath();
+        controller = GetComponent<CharacterController>();
+    }
 
     public void Bind(Room06Combat owner, CombatFighter actor, Room06EnemyNavigator navigator, Action<string> message)
     {
-        combat = owner; Fighter = actor; notify = message;
-        director = owner.Context; player = owner.Motion;
+        combat = owner; player = owner.Motion; Fighter = actor; notify = message;
         if (navigator) navigator.enabled = false;
         actor.enabled = false;
-        actor.ReviveExternal(transform.position, firstPhaseHealth, firstPhaseHealth);
+        if (actor.motion) actor.motion.enabled = false;
+        controller = GetComponent<CharacterController>();
+        spawnPosition = transform.position;
+        Vector3 arrival = Flat(player.transform.position - spawnPosition);
+        spawnRotation = arrival.sqrMagnitude > .01f ? Quaternion.LookRotation(arrival) : transform.rotation;
+        transform.rotation = spawnRotation;
+        health = WardenHealth;
+        actor.ReviveExternal(spawnPosition, health, WardenHealth);
         actor.IncomingDamageOverride = (attacker, damage, heavy, unblockable) => TakeDamage(damage);
-        var target = GetComponent<Room06DuelTarget>();
+        target = GetComponent<Room06DuelTarget>();
         if (!target) target = gameObject.AddComponent<Room06DuelTarget>();
         target.Bind(owner, actor);
         target.ReceivePlayerHit = damage => TakeDamage(owner.ScalePlayerDamage(damage));
-        target.AnticipateMelee = PrepareMeleeGuard;
-        target.MistCrossed = TryBreakBloodLock;
         target.PlayerDeflected = OnPlayerDeflected;
-        var glow = new GameObject("Keeper blood aura");
-        glow.transform.SetParent(transform, false);
-        glow.transform.localPosition = Vector3.up * 1.45f;
-        bloodLight = glow.AddComponent<Light>();
-        bloodLight.type = LightType.Point; bloodLight.range = 4.1f;
-        bloodLight.color = new Color(1f, .12f, .24f); bloodLight.intensity = 0f;
-        Initialize();
-        presentation?.BindChapter(director, true);
+        target.AnticipateMelee = null;
+        target.MistCrossed = null;
+        CreateTelegraphs();
         BeginCombat();
-    }
-
-    void Start() { Initialize(); }
-    void Initialize()
-    {
-        if (initialized) return;
-        initialized = true;
-        controller = GetComponent<CharacterController>();
-        presentation = GetComponent<ThroneRoomPresentation>();
-        if (director == null) director = FindObjectOfType<ThroneRoomDirector>();
-        if (player == null) player = FindObjectOfType<Room06Motion>();
-        health = firstPhaseHealth;
-        if (bloodLight != null)
-        {
-            bloodLightHome = bloodLight.transform.position;
-            bloodLightRange = bloodLight.range;
-            bloodLightColor = bloodLight.color;
-            bloodLightIntensity = bloodLight.intensity;
-        }
-        if (player != null)
-        {
-            Vector3 towardPlayer = player.transform.position - transform.position;
-            towardPlayer.y = 0f;
-            if (towardPlayer.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(towardPlayer);
-        }
-        CreateWarningMarker();
     }
 
     public void BeginCombat()
     {
-        combatActive = true;
-        state = ActionState.Idle;
-        stateTimer = 0.75f;
+        combatActive = IsAlive;
+        CurrentAttack = AttackKind.None;
+        SetState(ActionState.Idle, 1.1f);
     }
 
     void Update()
     {
-        if (!combatActive || !IsAlive || player == null || Awakening || !combat || combat.InputBlocked || !combat.Fighter.Alive || Time.deltaTime <= 0f) return;
-        // Room 06's existing sanctuary threshold remains the start of the duel.
-        // Do not let the imported single-room AI chase back into earlier rooms.
-        if (player.transform.position.z < 18f && !combat.EncounterGateClosed) return;
-        if (Fighter) Fighter.label = Phase == 1 ? L("Crimson Keeper", "赤血守卫") : L("Crimson Keeper · blood awakening", "赤血守卫 · 血之觉醒");
-        if (presentation != null && presentation.IsEnteringArena) return;
+        Velocity = Vector3.zero;
+        if (State == ActionState.Dead && combat && !combat.InputBlocked)
+            stateElapsed = Mathf.Min(stateDuration, stateElapsed + Time.deltaTime);
+        if (!CombatActive || !combat || !player) { HideTelegraphs(); return; }
+        if (!combat.Fighter || !combat.Fighter.Alive)
+        {
+            CancelAttack(); combatActive = false; CurrentAttack = AttackKind.None;
+            SetState(ActionState.Idle, 0);
+            return;
+        }
+        if (combat.InputBlocked || Time.deltaTime <= 0)
+        {
+            // Pause freezes the exact attack clock; there are no strike coroutines
+            // and this component never changes timeScale or fixedDeltaTime.
+            HideTelegraphs(); return;
+        }
+        if (!combat.EncounterGateClosed) { HideTelegraphs(); return; }
         float dt = Time.deltaTime;
-        phaseClock += dt;
-        exposureTimer -= dt;
-        stateTimer -= dt;
-
-        if (phase == DuelPhase.BloodAwakening)
+        stateElapsed += dt;
+        if (!IsStaggered && Time.time > lastPostureAt + 5f) posture = Mathf.Max(0, posture - 7f * dt);
+        if (controller && controller.enabled) controller.Move(Vector3.down * (8f * dt));
+        switch (State)
         {
-            lockCooldown -= dt;
-            if (!lockActive && lockCooldown <= 0f) CreateBloodLock();
-            if (lockActive && player.blood < Room06Motion.BloodDashCost)
-            {
-                lockRechargeTime += dt;
-                if (lockRechargeTime >= BloodLockRechargeDuration)
-                {
-                    player.GainBlood(Room06Motion.BloodDashCost - player.blood);
-                    lockRechargeTime = 0f;
-                }
-            }
-            else lockRechargeTime = 0f;
-            UpdateBloodPressure(dt);
+            case ActionState.Idle:
+                Chase(dt); ChooseAttack(); break;
+            case ActionState.Windup:
+                FaceLocked();
+                if (stateElapsed >= stateDuration) StartStrike();
+                break;
+            case ActionState.Strike:
+                FaceLocked(); AdvanceStrike(dt); break;
+            case ActionState.Recovery:
+                FaceLocked();
+                if (stateElapsed >= stateDuration) FinishRecovery();
+                break;
+            case ActionState.Staggered:
+                if (stateElapsed >= stateDuration) { posture = 0; FinishRecovery(); }
+                break;
         }
-
-        if (state == ActionState.Idle && (presentation == null || !presentation.IsGuarding))
-            CirclePlayer(dt);
-        if (state == ActionState.Idle && stateTimer <= 0f) ChooseAttack();
-        else if (state == ActionState.Windup && stateTimer <= 0f) ExecuteAttack();
-        else if (state == ActionState.Strike && stateTimer <= 0f)
-        {
-            if (comboFollowup)
-            {
-                comboFollowup = false;
-                if (presentation != null) presentation.PlayHunterAttack(phase == DuelPhase.BloodAwakening);
-                StartCoroutine(ResolveComboFollowup());
-                stateTimer = 0.44f;
-                return;
-            }
-            state = ActionState.Recovery;
-            float refusalWindow = phase == DuelPhase.HunterLegacy && director != null && director.StanceChosen && !AcceptedPact ? 0.2f : 0f;
-            stateTimer = phase == DuelPhase.BloodAwakening ? recoveryDuration * 0.84f : recoveryDuration + refusalWindow;
-            if (presentation != null) presentation.PlayRecovery(stateTimer);
-        }
-        else if (state == ActionState.Recovery && stateTimer <= 0f)
-        {
-            state = ActionState.Idle;
-            stateTimer = phase == DuelPhase.BloodAwakening ? 0.36f : 0.55f;
-        }
+        DrawTelegraphs();
     }
 
-    void UpdateBloodPressure(float dt)
+    void Chase(float dt)
     {
-        bool windingUp = state == ActionState.Windup;
-        float charge = windingUp ? Mathf.Clamp01(1f - stateTimer / Mathf.Max(0.01f, windupDuration)) : 0f;
-        float tension = Mathf.SmoothStep(0f, 1f, charge);
-        if (bloodLight != null)
+        Vector3 toward = Flat(player.transform.position - transform.position);
+        if (toward.sqrMagnitude > .001f)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), 560f * dt);
+        if (toward.magnitude <= 2.1f && HasLineToPlayer()) return;
+        if (Time.time >= repathAt)
         {
-            bloodLight.transform.position = transform.position + Vector3.up * 1.45f - transform.forward * 0.67f;
-            bloodLight.color = new Color(1f, 0.12f, 0.24f);
-            bloodLight.range = 4.1f;
-            bloodLight.intensity = Mathf.Lerp(bloodLight.intensity, 0.73f + tension * 1.39f, 1f - Mathf.Exp(-12f * dt));
+            repathAt = Time.time + .2f; corners = null;
+            Vector3 destination = InSanctuary(player.transform.position);
+            if (NavMesh.SamplePosition(transform.position, out var from, .7f, NavMesh.AllAreas) &&
+                NavMesh.SamplePosition(destination, out var to, 1f, NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path) &&
+                path.status != NavMeshPathStatus.PathInvalid)
+            { corners = path.corners; corner = 1; }
         }
-        if (!windingUp || warningCharge == null || !warning.activeSelf) return;
-
-        Vector3 center = new Vector3(transform.position.x, 0.067f, transform.position.z);
-        AnimateCircle(warningCharge, center, Mathf.Lerp(2.12f, 0.68f, tension));
-        Color crimson = new Color(0.92f, 0.19f, 0.27f, Mathf.Lerp(0.21f, 0.72f, tension));
-        warningCharge.startColor = warningCharge.endColor = crimson;
-        if (attackKind == AttackKind.BloodRain)
-        {
-            var rainCenter = new Vector3(attackTarget.x, 0.052f, attackTarget.z);
-            AnimateCircle(warningInner, rainCenter, Mathf.Lerp(BloodRainInnerRadius, BloodRainImpactRadius, tension));
-        }
-    }
-
-    void AnimateCircle(LineRenderer line, Vector3 center, float radius)
-    {
-        for (int i = 0; i < animatedCircle.Length; i++)
-        {
-            float angle = i * Mathf.PI * 2f / animatedCircle.Length;
-            animatedCircle[i] = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-        }
-        line.SetPositions(animatedCircle);
-    }
-
-    void RestoreBloodLight()
-    {
-        if (bloodLight == null) return;
-        bloodLight.transform.position = bloodLightHome;
-        bloodLight.range = bloodLightRange;
-        bloodLight.color = bloodLightColor;
-        bloodLight.intensity = bloodLightIntensity;
-    }
-
-    void CirclePlayer(float dt)
-    {
-        Vector3 toward = Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up);
-        float distance = toward.magnitude;
-        if (distance < 0.01f) return;
-        Vector3 forward = toward / distance;
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(forward), 360f * dt);
-        if (controller == null || !controller.enabled || guardCounter) return;
-
-        bool awakened = phase == DuelPhase.BloodAwakening;
-        float approach = Mathf.Clamp((distance - 1.9f) * 3.2f, -0.60f, awakened ? 2.95f : 2.6f);
-        float side = (attackCount % 2 == 0 ? 1f : -1f) * (1f - Mathf.InverseLerp(2.5f, 5.2f, distance));
-        Vector3 sidestep = Vector3.Cross(Vector3.up, forward) * side * (awakened ? 1.4f : 1.25f);
-        controller.Move((forward * approach + sidestep) * dt);
+        while (corners != null && corner < corners.Length && Flat(corners[corner] - transform.position).magnitude < .18f) corner++;
+        if (corners == null || corner >= corners.Length) return;
+        Vector3 direction = Flat(corners[corner] - transform.position).normalized;
+        MoveSafely(direction * (3.15f * dt), dt);
     }
 
     void ChooseAttack()
     {
-        float distance = HorizontalDistance(transform.position, player.transform.position);
-        attackTarget = player.transform.position;
-        Vector3 faceTarget = attackTarget - transform.position;
-        faceTarget.y = 0f;
-        if (faceTarget.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(faceTarget, Vector3.up);
-        int pattern = attackCount % 3;
-        if (phase == DuelPhase.HunterLegacy)
-            attackKind = pattern == 0 ? (AcceptedPact ? AttackKind.BloodClaw : AttackKind.SwordCombo)
-                : pattern == 1 ? AttackKind.DashSlash : AttackKind.HeavyCleave;
-        else
-            attackKind = pattern == 0 ? AttackKind.BloodClaw : pattern == 1 ? AttackKind.BloodRain : AttackKind.DashSlash;
-        if(distance>4f)attackKind=AttackKind.DashSlash;
-        if(guardCounter)
-        {
-            attackKind=distance>4f?AttackKind.DashSlash:AttackKind.HeavyCleave;
-            guardCounter=false;
-        }
-        rainAttack = attackKind == AttackKind.BloodRain;
-        attackCount++;
-        marks.Clear();
-        if (rainAttack) marks.Add(attackTarget);
-        float windup = attackKind == AttackKind.BloodRain ? 1.05f :
-            attackKind == AttackKind.HeavyCleave ? 1.18f :
-            attackKind == AttackKind.SwordCombo ? 0.72f : dashTelegraph;
-        if (phase == DuelPhase.BloodAwakening) windup += 0.25f;
-        if (warning != null)
-        {
-            warning.SetActive(true);
-            bool awakened = phase == DuelPhase.BloodAwakening;
-            warningCharge.enabled = awakened;
-            warningOuter.startColor = warningOuter.endColor = awakened
-                ? new Color(1f, 0.32f, 0.27f, 0.85f) : new Color(0.78f, 0.08f, 0.12f, 0.62f);
-            warningInner.startColor = warningInner.endColor = awakened
-                ? new Color(0.96f, 0.34f, 0.33f, 0.70f) : new Color(0.78f, 0.08f, 0.12f, 0.62f);
-            if (attackKind == AttackKind.BloodRain)
-            {
-                Vector3 center = new Vector3(attackTarget.x, 0.045f, attackTarget.z);
-                SetLoop(warningOuter, Circle(center, BloodRainWarningRadius, 40), 0.045f);
-                SetLoop(warningInner, Circle(center + Vector3.up * 0.007f, BloodRainInnerRadius, animatedCircle.Length), 0.028f);
-            }
-            else if (attackKind == AttackKind.HeavyCleave || attackKind == AttackKind.BloodClaw)
-            {
-                Vector3 center = new Vector3(transform.position.x, 0.045f, transform.position.z);
-                float arc = attackKind == AttackKind.HeavyCleave ? 58f : 72f;
-                float reach = attackKind == AttackKind.HeavyCleave ? 3f : BloodClawReach;
-                SetLoop(warningOuter, FanOutline(center, transform.forward, reach, arc, 24), 0.045f);
-                SetLine(warningInner, new[] { center, center + transform.forward * reach }, 0.023f);
-            }
-            else if (attackKind == AttackKind.SwordCombo)
-            {
-                Vector3 center = new Vector3(attackTarget.x, 0.045f, attackTarget.z);
-                SetLoop(warningOuter, Circle(center, 1.45f, 32), 0.045f);
-                SetLoop(warningInner, Circle(center, 1.1f, 24), 0.022f);
-            }
-            else
-            {
-                Vector3 direction = attackTarget - transform.position;
-                direction.y = 0f;
-                direction = direction.sqrMagnitude > 0.01f ? direction.normalized : Vector3.forward;
-                Vector3 side = Vector3.Cross(Vector3.up, direction) * 0.42f;
-                Vector3 start = new Vector3(transform.position.x, 0.045f, transform.position.z) + direction * 0.55f;
-                float trailLength = Mathf.Min(HorizontalDistance(transform.position, attackTarget), DashLungeLimit + 1.1f);
-                Vector3 end = new Vector3(transform.position.x, 0.045f, transform.position.z) + direction * (trailLength + 0.65f);
-                SetLine(warningOuter, new[] { start - side, end - side }, 0.045f);
-                SetLine(warningInner, new[] { start + side, end + side }, 0.045f);
-            }
-        }
-        state = ActionState.Windup;
-        stateTimer = windupDuration = windup;
-        if (phase == DuelPhase.BloodAwakening) UpdateBloodPressure(0f);
-        if(presentation!=null)presentation.PrepareAttack(windup,attackKind==AttackKind.HeavyCleave);
+        if (stateElapsed < stateDuration || !HasLineToPlayer()) return;
+        float distance = Flat(player.transform.position - transform.position).magnitude;
+        if (distance > 7f) return;
+        AttackKind kind;
+        if (distance > 3.3f) kind = sequence % 2 == 0 ? AttackKind.BellRush : AttackKind.BellSlam;
+        else kind = sequence % 3 == 0 ? AttackKind.DoubleSweep : sequence % 3 == 1 ? AttackKind.BellSlam : AttackKind.BellRush;
+        BeginAttack(kind);
     }
 
-    void ExecuteAttack()
+    // QA can invoke this actual gameplay entry through reflection. It keeps
+    // the same combat/arena/state guards used by autonomous attack selection.
+    bool BeginAttack(AttackKind kind)
     {
-        state=ActionState.Strike;
-        stateTimer=attackKind == AttackKind.HeavyCleave ? 1.25f : 0.7f;
-        StartCoroutine(ResolveAttack());
+        if (kind == AttackKind.None || !CombatActive || !combat || combat.InputBlocked ||
+            !combat.EncounterGateClosed || !player || player.health <= 0 ||
+            (State != ActionState.Idle && State != ActionState.Recovery)) return false;
+        CurrentAttack = kind;
+        AttackOrigin = transform.position;
+        Vector3 direction = Flat(player.transform.position - AttackOrigin);
+        AttackDirection = direction.sqrMagnitude > .001f ? direction.normalized : transform.forward;
+        SweepStage = 0; rushTravel = 0;
+        attackResolved = contactReleased = false;
+        previousWaveRadius = 0;
+        previousPlayerRadius = Flat(player.transform.position - SlamCenter).magnitude;
+        sequence++; NativeAttacks++;
+        FaceLocked();
+        SetState(ActionState.Windup, kind == AttackKind.DoubleSweep ? .8f : kind == AttackKind.BellSlam ? 1.1f : .9f);
+        return true;
     }
 
-    System.Collections.IEnumerator ResolveAttack()
+    void StartStrike()
     {
-        if (warning != null) warning.SetActive(false);
-        comboFollowup = false;
-        if (attackKind == AttackKind.HeavyCleave && presentation != null)
+        contactReleased = attackResolved = false;
+        SetState(ActionState.Strike, CurrentAttack == AttackKind.DoubleSweep ? SweepStrikeDuration :
+            CurrentAttack == AttackKind.BellSlam ? 1.3f : RushMaximumDistance / RushSpeed);
+    }
+
+    void AdvanceStrike(float dt)
+    {
+        if (CurrentAttack == AttackKind.DoubleSweep)
         {
-            Vector3 advance = Vector3.ProjectOnPlane(attackTarget - transform.position, Vector3.up);
-            float distance = Mathf.Clamp(advance.magnitude - 1.32f, 0f, 2.2f);
-            if (distance > 0.30f && presentation.BeginLeap(advance.normalized * distance))
+            if (!contactReleased && stateElapsed >= SweepContact)
             {
-                while (presentation.WaitingForLeapCut && combatActive && IsAlive) yield return null;
-                if (!combatActive || !IsAlive) yield break;
-            }
-        }
-        if (attackKind == AttackKind.DashSlash)
-        {
-            Vector3 direction = Vector3.ProjectOnPlane(attackTarget - transform.position, Vector3.up);
-            float distance = direction.magnitude;
-            if (distance > 0.01f)
-            {
-                direction /= distance;
-                float lunge = Mathf.Clamp(distance - 1.1f, 0f, DashLungeLimit);
-                const float travelDuration = 0.28f;
-                if (presentation != null) presentation.PlayDashApproach(travelDuration);
-                float elapsed = 0f;
-                while (elapsed < travelDuration && combatActive && IsAlive)
+                contactReleased = true;
+                RecordImpact(transform.position + AttackDirection * 1.8f);
+                Vector3 offset = Flat(player.transform.position - transform.position);
+                if (offset.magnitude <= SweepReach && Vector3.Angle(AttackDirection, offset) <= 105f && HasLineToPlayer())
                 {
-                    float previous = Mathf.SmoothStep(0f, 1f, elapsed / travelDuration);
-                    elapsed = Mathf.Min(travelDuration, elapsed + Time.deltaTime);
-                    float advanced = Mathf.SmoothStep(0f, 1f, elapsed / travelDuration);
-                    Vector3 displacement = direction * (lunge * (advanced - previous));
-                    if (controller != null && controller.enabled) controller.Move(displacement);
-                    else transform.position += displacement;
-                    if (elapsed < travelDuration) yield return null;
+                    if (player.DeflectMelee(transform)) return;
+                    player.TakeDamage(14, transform);
                 }
             }
-            else yield return new WaitForSeconds(0.28f);
-            if (!combatActive || !IsAlive) yield break;
+            if (State != ActionState.Strike || stateElapsed < stateDuration) return;
+            if (SweepStage == 0) { SweepStage = 1; SetState(ActionState.Windup, .62f); }
+            else Recover(1.15f);
         }
-        if (attackKind != AttackKind.BloodRain && presentation != null)
-            presentation.PlayHunterAttack(attackKind == AttackKind.BloodClaw || phase == DuelPhase.BloodAwakening);
-        if (attackKind == AttackKind.BloodRain) ThroneRoomBloodRainEffect.Spawn(attackTarget, BloodRainImpactRadius);
-        if (attackKind == AttackKind.BloodRain) yield return new WaitForSeconds(0.32f);
-        else yield return WaitForMeleeContact();
-        if(!combatActive||!IsAlive||player==null)yield break;
-        if (attackKind == AttackKind.BloodRain)
+        else if (CurrentAttack == AttackKind.BellSlam)
         {
-            rainAttack = false;
-            BloodRituals++;
-            marks.Clear();
-            var ground = new Vector3(attackTarget.x, 0f, attackTarget.z);
-            ThroneRoomDuelBurst.GroundWave(ground, new Color(1f, 0.14f, 0.26f, 0.79f), BloodRainImpactRadius, 0.33f);
-            if (HorizontalDistance(player.transform.position, attackTarget) <= BloodRainImpactRadius) player.TakeDamage(BloodRainDamage, transform);
-        }
-        else if (attackKind == AttackKind.SwordCombo)
-        {
-            if (PlayerInMeleeReach(2.05f,80f))
+            if (!contactReleased && stateElapsed >= SlamContact)
             {
-                if (ResolveMeleeContact(10)) yield break;
+                contactReleased = true;
+                RecordImpact(SlamCenter);
+                previousPlayerRadius = Flat(player.transform.position - SlamCenter).magnitude;
+                if (previousPlayerRadius <= SlamCoreRadius && HasLineFrom(SlamCenter)) ResolveGroundHit();
             }
-            comboFollowup = true;
-        }
-        else if (attackKind == AttackKind.HeavyCleave || attackKind == AttackKind.BloodClaw)
-        {
-            Vector3 toPlayer = player.transform.position - transform.position;
-            toPlayer.y = 0f;
-            float reach = attackKind == AttackKind.HeavyCleave ? HeavyCleaveReach : BloodClawReach;
-            float arc = attackKind == AttackKind.HeavyCleave ? 58f : 72f;
-            if (toPlayer.magnitude <= reach && Vector3.Angle(transform.forward, toPlayer) <= arc)
-                if (ResolveMeleeContact(attackKind == AttackKind.HeavyCleave ? 24 : 20)) yield break;
-            comboFollowup = phase == DuelPhase.BloodAwakening && attackKind == AttackKind.BloodClaw && toPlayer.magnitude <= 3f;
-        }
-        else if (PlayerInMeleeReach(DashSlashReach, 80f))
-        {
-            if (ResolveMeleeContact(phase == DuelPhase.HunterLegacy ? 16 : 20)) yield break;
-        }
-        state = ActionState.Strike;
-        stateTimer = 0.3f;
-    }
-
-    public bool ParryFocusActive { get; private set; }
-    float previousTimeScale, previousFixedStep;
-
-    System.Collections.IEnumerator WaitForMeleeContact()
-    {
-        float contact = Time.time + ThroneRoomPresentation.MentorContact;
-        float reach = attackKind switch
-        {
-            AttackKind.HeavyCleave => HeavyCleaveReach,
-            AttackKind.BloodClaw => BloodClawReach,
-            AttackKind.DashSlash => DashSlashReach,
-            _ => 2.05f
-        };
-        float arc = attackKind == AttackKind.HeavyCleave ? 58f : attackKind == AttackKind.BloodClaw ? 72f : 80f;
-        bool shown = false;
-        while (Time.time < contact && isActiveAndEnabled && combatActive && IsAlive && player != null)
-        {
-            bool inRange = PlayerInMeleeReach(reach, arc) && player.CanFaceToDeflect(transform);
-            if (!shown && inRange && player.CanParry && !player.IsInvulnerable && Time.timeScale > 0f)
+            if (contactReleased && !attackResolved && (WaveActive || previousWaveRadius < WaveMaximumRadius))
             {
-                shown = true;
-                previousTimeScale = Time.timeScale;
-                previousFixedStep = Time.fixedDeltaTime;
-                Time.timeScale *= 0.22f;
-                Time.fixedDeltaTime *= 0.22f;
-                ParryFocusActive = true;
+                float radius = WaveRadius;
+                float distance = Flat(player.transform.position - SlamCenter).magnitude;
+                float previousOffset = previousPlayerRadius - previousWaveRadius;
+                float currentOffset = distance - radius;
+                bool crossed = previousOffset * currentOffset <= 0;
+                if ((Mathf.Abs(currentOffset) <= WaveHalfWidth || crossed) && distance <= WaveMaximumRadius + WaveHalfWidth && HasLineFrom(SlamCenter))
+                    ResolveGroundHit();
+                previousPlayerRadius = distance; previousWaveRadius = radius;
             }
-            if (ParryFocusActive && (!inRange || player.IsInvulnerable || (!player.CanParry && !player.ParryRaised)))
-                EndParryFocus();
-            yield return null;
+            if (stateElapsed >= stateDuration) Recover(1.5f);
         }
-        EndParryFocus();
-    }
-
-    void EndParryFocus()
-    {
-        if (!ParryFocusActive) return;
-        ParryFocusActive = false;
-        if (Mathf.Approximately(Time.timeScale, previousTimeScale * 0.22f)) Time.timeScale = previousTimeScale;
-        Time.fixedDeltaTime = previousFixedStep;
-    }
-
-    void OnDisable() { EndParryFocus(); }
-
-    bool ResolveMeleeContact(int damage)
-    {
-        if (!player.DeflectMelee(transform))
+        else if (CurrentAttack == AttackKind.BellRush)
         {
-            player.TakeDamage(phase == DuelPhase.BloodAwakening ? Mathf.RoundToInt(damage * AwakenedMeleeScale) : damage, transform);
-            return false;
+            Vector3 before = transform.position;
+            float requested = Mathf.Min(RushSpeed * dt, RushMaximumDistance - rushTravel);
+            float moved = MoveSafely(AttackDirection * requested, dt);
+            rushTravel += moved;
+            if (!attackResolved && SegmentDistance(player.transform.position, before, transform.position + AttackDirection * .75f) <= .9f && HasLineToPlayer())
+            {
+                attackResolved = true; RecordImpact(player.transform.position);
+                player.TakeDamage(20, transform);
+            }
+            if (stateElapsed >= stateDuration || rushTravel >= RushMaximumDistance - .025f || moved < requested * .2f)
+                Recover(1.6f);
         }
-        return true;
+    }
+
+    void ResolveGroundHit()
+    {
+        // The core and ring share one contact. A successful jump/dodge consumes
+        // it too, so the same slam cannot punish a completed evasive action later.
+        attackResolved = true;
+        if (!player.IsAirborne && !player.IsInvulnerable) player.TakeDamage(22, transform);
     }
 
     void OnPlayerDeflected()
     {
-        comboFollowup = guardCounter = false;
-        state = ActionState.Recovery;
-        stateTimer = 1.20f;
-        if (presentation != null)
-        {
-            presentation.PlayWeaponDeflection();
-            presentation.PlayRecovery(stateTimer);
-        }
-    }
-
-    bool PlayerInMeleeReach(float reach,float angle)
-    {
-        if(player==null)return false;
-        Vector3 delta=player.transform.position-transform.position;delta.y=0f;
-        return delta.magnitude<=reach && Vector3.Angle(transform.forward,delta)<=angle;
-    }
-
-    System.Collections.IEnumerator ResolveComboFollowup()
-    {
-        yield return WaitForMeleeContact();
-        bool awakened = phase == DuelPhase.BloodAwakening;
-        if (combatActive && IsAlive && PlayerInMeleeReach(awakened ? BloodClawReach : 2.05f, awakened ? 72f : 85f))
-            ResolveMeleeContact(awakened ? 16 : 12);
-    }
-
-    void CreateBloodLock()
-    {
-        lockActive = true;
-        lockRechargeTime = 0f;
-        lockCooldown = 14f;
-        if (bloodLock == null)
-        {
-            bloodLock = new GameObject("Marked Blood Lock");
-            // Keep the seal on the floor so it cannot cover the combatants or camera.
-            CreateWorldLine(bloodLock.transform,"Blood Seal Outer Ring",Circle(new Vector3(0,0.055f,BloodLockZ),0.95f,64),true,0.025f,bloodLockMaterial);
-            CreateWorldLine(bloodLock.transform,"Blood Seal Inner Ring",Circle(new Vector3(0,0.055f,BloodLockZ),0.72f,48),true,0.016f,bloodLockMaterial);
-            CreateWorldLine(bloodLock.transform, "Blood Seal Crossing",
-                new[] { new Vector3(-BloodLockHalfWidth, 0.055f, BloodLockZ), new Vector3(BloodLockHalfWidth, 0.055f, BloodLockZ) },
-                false, 0.035f, bloodLockMaterial);
-            for(int i=0;i<8;i++)
-            {
-                float a=i*Mathf.PI/4f;
-                Vector3 direction=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
-                Vector3 center=new Vector3(0f,0.055f,BloodLockZ);
-                CreateWorldLine(bloodLock.transform,"Seal Inscription "+i,new[]{center+direction*1.02f,center+direction*1.2f},false,0.025f,bloodLockMaterial);
-            }
-        }
-        bloodLock.transform.position = new Vector3(0f, 0f, 0f);
-        if (bloodLockVisuals == null) bloodLockVisuals = gameObject.AddComponent<ThroneRoomBloodLockVisuals>();
-        ShowAwakeningWard(true);
-    }
-
-    public void ShowAwakeningWard(bool visible)
-    {
-        if (!lockActive || bloodLock == null) return;
-        bloodLock.SetActive(visible);
-        if (visible) bloodLockVisuals.ShowWard();
-        else bloodLockVisuals.Clear();
-    }
-
-    public Vector3 BloodLockGuidePoint(Vector3 playerPosition)
-    {
-        float insideEdge = BloodLockHalfWidth - 0.6f;
-        return new Vector3(Mathf.Clamp(playerPosition.x, -insideEdge, insideEdge), 0f, BloodLockZ);
-    }
-
-    public void TryBreakBloodLock(Vector3 start, Vector3 end)
-    {
-        if (!combatActive || phase != DuelPhase.BloodAwakening || !lockActive || Awakening) return;
-        bool crossed = (start.z < BloodLockZ && end.z >= BloodLockZ) || (start.z > BloodLockZ && end.z <= BloodLockZ);
-        float crossT = Mathf.Abs(end.z - start.z) < 0.001f ? 0f : (BloodLockZ - start.z) / (end.z - start.z);
-        float crossX = Mathf.Lerp(start.x, end.x, Mathf.Clamp01(crossT));
-        if (!crossed || Mathf.Abs(crossX) > BloodLockHalfWidth)
-        {
-            if (director != null) director.ShowMessage(L("Your dash missed the red line.", "血雾未穿过红线，请靠近后再试。"));
-            return;
-        }
-        EndParryFocus();
-        StopAllCoroutines();
-        comboFollowup = guardCounter = rainAttack = false;
-        if (presentation != null)
-        {
-            presentation.PlayDirectionalHit(new Vector3(crossX, transform.position.y, BloodLockZ));
-            presentation.PlayRecovery(BloodLockBreakRecovery);
-        }
-        if(warning!=null)warning.SetActive(false);
-        lockActive = false;
-        BloodLocksBroken++;
-        exposureTimer = BloodLockExposureDuration;
-        lockCooldown = Mathf.Max(lockCooldown, exposureTimer + 5f);
-        var fracturePoint = new Vector3(crossX, 0.084f, BloodLockZ);
-        if (bloodLock != null) bloodLock.SetActive(false);
-        if (bloodLockVisuals != null)
-            bloodLockVisuals.Shatter(fracturePoint, BloodLockHalfWidth);
-        state = ActionState.Recovery;
-        stateTimer = BloodLockBreakRecovery;
-        if(Camera.main!=null)
-        {
-            Room06Camera camera=Camera.main.GetComponent<Room06Camera>();
-            if (camera != null) camera.FrameBloodLockBreak(fracturePoint);
-        }
-    }
-
-    public void PrepareMeleeGuard(float contactDelay)
-    {
-        if (!combatActive || !IsAlive || lockActive || IsVulnerable || state != ActionState.Idle) return;
-        if(presentation!=null)presentation.PrepareGuard(contactDelay+0.23f);
-        stateTimer=Mathf.Max(stateTimer,contactDelay+0.24f);
+        if (!CombatActive || CurrentAttack != AttackKind.DoubleSweep || State != ActionState.Strike) return;
+        Deflections++;
+        AddPosture(45f);
+        if (!IsStaggered) Recover(1.35f);
     }
 
     public bool TakeDamage(float amount)
     {
-        if (!combatActive || !IsAlive || Awakening) return false;
-        if (phase == DuelPhase.BloodAwakening && lockActive)
-        {
-            if(presentation!=null)presentation.PlayHitReaction(true);
-            return false;
-        }
-        if (!IsVulnerable)
-        {
-            if(state==ActionState.Idle)
-            {
-                if(presentation!=null)presentation.PlayHitReaction(true);
-                guardCounter=true;
-                stateTimer=0.28f;
-            }
-            return false;
-        }
-        // During exposure, a hit can damage Elias as he attacks. Keep his telegraph and contact animation in sync.
-        if (presentation != null && (phase != DuelPhase.BloodAwakening || !IsAttacking))
-            presentation.PlayDirectionalHit(player != null ? player.transform.position : transform.position + transform.forward);
-        health = Mathf.Max(0, health - Mathf.RoundToInt(amount));
-        if (health == 0)
-        {
-            if (phase == DuelPhase.HunterLegacy) StartSecondPhase();
-            else
-            {
-                EndCombatOnDefeat();
-                if (presentation != null) presentation.SetEndingPose(ThroneRoomPresentation.EndingPose.Collapse);
-            }
-        }
-        if (Fighter) { Fighter.maxHealth = MaximumHealth; Fighter.CommitExternalHealth(health, combat ? combat.Fighter : null); }
+        if (!CombatActive || amount <= 0 || !combat || combat.InputBlocked || !combat.Fighter.Alive) return false;
+        bool exposed = IsVulnerable;
+        int actual = Mathf.Max(1, Mathf.RoundToInt(amount * (exposed ? 1f : .7f)));
+        health = Mathf.Max(0, health - actual);
+        if (health == 0) EndCombatOnDefeat();
+        else if (exposed && !IsStaggered) AddPosture(actual * 1.3f);
+        // CommitExternalHealth emits the one chapter-owned defeat event. Do not
+        // set Fighter.health to zero first, or the alive-to-dead edge is lost.
+        Fighter.CommitExternalHealth(health, combat.Fighter);
         return true;
     }
 
-    void StartSecondPhase()
+    void AddPosture(float amount)
     {
-        if (presentation != null) presentation.ResetLeap();
-        EndParryFocus();
-        StopAllCoroutines();
-        if(presentation!=null)presentation.CancelAttack();
-        if(warning!=null)warning.SetActive(false);
-        phase = DuelPhase.BloodAwakening;
-        health = secondPhaseHealth;
-        state = ActionState.Idle;
-        stateTimer = 1.45f;
-        phaseClock = 0f;
-        exposureTimer = 0f;
-        attackCount = 0;
-        comboFollowup = false;
-        guardCounter=false;
-        if (Fighter) Fighter.Teleport(new Vector3(0f, 0f, 31.3f));
-        transform.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
-        if (player != null) player.RepositionForBloodAwakening();
-        if (player != null && player.blood < Room06Motion.BloodDashCost)
-            player.GainBlood(Room06Motion.BloodDashCost - player.blood);
-        CreateBloodLock();
-        awakeningUntil = Time.time + 1.45f;
-        ThroneRoomDuelBurst.GroundWave(transform.position, new Color(1f,.12f,.25f,.8f), 3f, .6f);
-        notify?.Invoke(L("The keeper awakens. Cross the red line with Q to break the blood lock, then attack during the opening.", "守卫进入血之觉醒。用 Q 穿过地面红线破除血锁，再趁暴露期进攻。"));
+        if (IsStaggered || !IsAlive) return;
+        lastPostureAt = Time.time;
+        posture = Mathf.Min(100, posture + amount);
+        if (posture < 100) return;
+        CancelAttack();
+        SetState(ActionState.Staggered, StaggerDuration);
+        notify?.Invoke(L("The bell warden's posture breaks. Attack while he kneels!", "执钟者架势崩溃，趁跪地时进攻！"));
     }
 
+    void Recover(float duration)
+    {
+        HideTelegraphs(); Velocity = Vector3.zero;
+        SetState(ActionState.Recovery, duration);
+    }
+    void FinishRecovery()
+    {
+        CurrentAttack = AttackKind.None;
+        SetState(ActionState.Idle, health <= WardenHealth * .4f ? .45f : .8f);
+        repathAt = 0;
+    }
+    void SetState(ActionState next, float duration) { State = next; stateElapsed = 0; stateDuration = duration; }
+    void CancelAttack()
+    {
+        contactReleased = attackResolved = true; Velocity = Vector3.zero;
+        corners = null; HideTelegraphs();
+    }
     public void EndCombatOnDefeat()
     {
-        combatActive = false;
-        lockActive = false;
-        marks.Clear();
-        StopAllCoroutines();
-        EndParryFocus();
-        if (presentation != null)
-        {
-            presentation.CancelAttack();
-            presentation.ResetLeap();
-        }
-        if (warning != null) warning.SetActive(false);
-        if (bloodLock != null) bloodLock.SetActive(false);
-        if (bloodLockVisuals != null) bloodLockVisuals.Clear();
-        RestoreBloodLight();
+        combatActive = false; CancelAttack();
+        SetState(ActionState.Dead, 1.3f);
+        // Pause remains chapter-owned; this brain never changes either global clock.
     }
-
     public void ResetForRetry()
     {
-        if (presentation != null) presentation.ResetChapterPose();
-        EndParryFocus();
-        StopAllCoroutines();
-        combatActive = true;
-        phase = DuelPhase.HunterLegacy;
-        health = firstPhaseHealth;
-        if (Fighter) Fighter.ReviveExternal(new Vector3(0f, 0f, 31.3f), health, firstPhaseHealth);
-        state = ActionState.Idle;
-        stateTimer = 0.8f;
-        phaseClock = 0f;
-        lockCooldown = 0f;
-        attackCount = 0;
-        comboFollowup = false;
-        guardCounter=false;
-        exposureTimer = 0f;
-        lockActive = false;
-        if (bloodLock != null) bloodLock.SetActive(false);
-        if (bloodLockVisuals != null) bloodLockVisuals.Clear();
-        if (warning != null) warning.SetActive(false);
-        RestoreBloodLight();
-        transform.SetPositionAndRotation(new Vector3(0f, 0f, 31.3f), Quaternion.LookRotation(Vector3.back));
+        CancelAttack(); health = WardenHealth; posture = 0; sequence = 0;
+        NativeAttacks = ImpactCount = Deflections = 0;
+        rushTravel = previousWaveRadius = 0; SweepStage = 0; repathAt = 0;
+        if (Fighter) Fighter.ReviveExternal(spawnPosition, health, WardenHealth);
+        transform.rotation = spawnRotation;
+        BeginCombat();
     }
 
-    void CreateWarningMarker()
+    void FaceLocked() => transform.rotation = Quaternion.LookRotation(AttackDirection, Vector3.up);
+    bool HasLineToPlayer() => combat.VisibleBetween(transform.position, player.transform.position);
+    bool HasLineFrom(Vector3 origin) => combat.VisibleBetween(origin, player.transform.position);
+    float MoveSafely(Vector3 step, float dt)
     {
-        warning = new GameObject("Attack Telegraphs");
-        warning.name = "Attack Warning";
-        warningOuter = CreateWorldLine(warning.transform, "Telegraph Outer", new Vector3[0], false, 0.045f, warningMaterial);
-        warningInner = CreateWorldLine(warning.transform, "Telegraph Inner", new Vector3[0], false, 0.025f, warningMaterial);
-        warningCharge = CreateWorldLine(warning.transform, "Gathering Blood", new Vector3[animatedCircle.Length], true, 0.044f, warningMaterial);
-        warningCharge.enabled = false;
-        warning.SetActive(false);
+        if (!controller || !controller.enabled || step.sqrMagnitude < .000001f) return 0;
+        Vector3 start = transform.position, desired = InSanctuary(start + step);
+        if (!NavMesh.SamplePosition(start, out var from, .5f, NavMesh.AllAreas) ||
+            !NavMesh.SamplePosition(desired, out var to, .45f, NavMesh.AllAreas)) return 0;
+        // Sampling alone can land beyond a wall. Clip the connected NavMesh
+        // segment first, then let CharacterController stop against solid scenery.
+        Vector3 destination = to.position;
+        if (NavMesh.Raycast(from.position, to.position, out var edge, NavMesh.AllAreas))
+            destination = edge.position - Flat(step).normalized * .08f;
+        Vector3 delta = Flat(destination - start);
+        if (Vector3.Dot(delta, step) <= 0) return 0;
+        delta = Vector3.ClampMagnitude(delta, step.magnitude);
+        controller.Move(delta);
+        Vector3 actual = Flat(transform.position - start);
+        Velocity = actual / Mathf.Max(.0001f, dt);
+        return actual.magnitude;
     }
-
-    LineRenderer CreateWorldLine(Transform parent, string lineName, Vector3[] points, bool loop, float width, Material material)
+    static Vector3 InSanctuary(Vector3 point) => new Vector3(Mathf.Clamp(point.x, -10.5f, 10.5f), point.y, Mathf.Clamp(point.z, 18.25f, 38f));
+    static Vector3 Flat(Vector3 value) => new Vector3(value.x, 0, value.z);
+    static float SegmentDistance(Vector3 point, Vector3 start, Vector3 end)
     {
-        GameObject go = new GameObject(lineName);
-        go.transform.SetParent(parent, false);
-        LineRenderer line = go.AddComponent<LineRenderer>();
-        line.useWorldSpace = true;
-        line.loop = loop;
-        line.positionCount = points.Length;
-        if (points.Length > 0) line.SetPositions(points);
+        Vector3 delta = Flat(end - start);
+        float t = Mathf.Clamp01(Vector3.Dot(Flat(point - start), delta) / Mathf.Max(.00001f, delta.sqrMagnitude));
+        return Flat(point - start - delta * t).magnitude;
+    }
+    static string L(string en, string zh) => Room06Localization.Pick(en, zh);
+    void RecordImpact(Vector3 point) { ImpactCount++; LastImpactPoint = point; combat.EmitFeedback("swing", point); }
+
+    void CreateTelegraphs()
+    {
+        if (telegraphs) return;
+        telegraphs = new GameObject("Bell Warden Attack Telegraphs");
+        lineMaterial = new Material(Shader.Find("Sprites/Default"));
+        warning = CreateLine("Locked attack footprint", .06f);
+        wave = CreateLine("Expanding ground wave", .12f);
+        HideTelegraphs();
+    }
+    LineRenderer CreateLine(string label, float width)
+    {
+        var root = new GameObject(label); root.transform.SetParent(telegraphs.transform, false);
+        var line = root.AddComponent<LineRenderer>();
+        line.sharedMaterial = lineMaterial; line.useWorldSpace = true;
         line.startWidth = line.endWidth = width;
-        line.numCapVertices = 3;
-        line.numCornerVertices = 3;
-        if(lineMaterial==null)lineMaterial=new Material(Shader.Find("Sprites/Default"));
-        line.sharedMaterial=lineMaterial;
-        line.startColor = line.endColor = new Color(0.78f, 0.08f, 0.12f, 0.62f);
+        line.startColor = line.endColor = HeavyColor;
+        line.numCapVertices = 3; line.numCornerVertices = 3;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        line.receiveShadows = false;
         return line;
     }
-
-    static void SetLine(LineRenderer line, Vector3[] points, float width)
+    void DrawTelegraphs()
     {
-        line.loop = false;
-        line.positionCount = points.Length;
-        line.SetPositions(points);
-        line.startWidth = line.endWidth = width;
+        if (!warning || !wave) return;
+        warning.enabled = State == ActionState.Windup; wave.enabled = WaveActive;
+        if (warning.enabled)
+        {
+            Color color = CurrentAttack == AttackKind.DoubleSweep ? SweepColor : HeavyColor;
+            color.a = .4f + .55f * AttackProgress;
+            warning.startColor = warning.endColor = color;
+            if (CurrentAttack == AttackKind.BellSlam) DrawCircle(warning, SlamCenter, WaveMaximumRadius);
+            else if (CurrentAttack == AttackKind.BellRush)
+            {
+                Vector3 side = Vector3.Cross(Vector3.up, AttackDirection) * .9f;
+                Vector3 end = AttackOrigin + AttackDirection * RushMaximumDistance;
+                warning.loop = true; warning.positionCount = 4;
+                warning.SetPositions(new[] { Ground(AttackOrigin-side), Ground(end-side), Ground(end+side), Ground(AttackOrigin+side) });
+            }
+            else
+            {
+                warning.loop = true; warning.positionCount = 34;
+                warning.SetPosition(0, Ground(AttackOrigin));
+                for (int i = 0; i <= 32; i++)
+                    warning.SetPosition(i+1, Ground(AttackOrigin + Quaternion.AngleAxis(-105f + i*210f/32f, Vector3.up) * AttackDirection * SweepReach));
+            }
+        }
+        if (wave.enabled) DrawCircle(wave, SlamCenter, WaveRadius);
     }
-
-    static void SetLoop(LineRenderer line, Vector3[] points, float width)
+    void DrawCircle(LineRenderer line, Vector3 center, float radius)
     {
-        line.loop = true;
-        line.positionCount = points.Length;
-        line.SetPositions(points);
-        line.startWidth = line.endWidth = width;
+        line.loop = true; line.positionCount = ringPoints.Length;
+        for (int i = 0; i < ringPoints.Length; i++)
+        {
+            float angle = i * Mathf.PI * 2 / ringPoints.Length;
+            ringPoints[i] = Ground(center + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * radius);
+        }
+        line.SetPositions(ringPoints);
     }
-
+    static Vector3 Ground(Vector3 point) => new Vector3(point.x, .08f, point.z);
+    void HideTelegraphs() { if (warning) warning.enabled = false; if (wave) wave.enabled = false; }
+    void OnDisable() { CancelAttack(); combatActive = false; }
     void OnDestroy()
     {
-        EndParryFocus();
-        if (warning) Destroy(warning);
-        if (bloodLock) Destroy(bloodLock);
+        if (telegraphs) Destroy(telegraphs);
         if (lineMaterial) Destroy(lineMaterial);
-    }
-
-    static Vector3[] Circle(Vector3 center, float radius, int count)
-    {
-        Vector3[] points = new Vector3[count];
-        for (int i = 0; i < count; i++)
-        {
-            float a = i * Mathf.PI * 2f / count;
-            points[i] = center + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
-        }
-        return points;
-    }
-
-    static Vector3[] FanOutline(Vector3 center, Vector3 forward, float radius, float degrees, int steps)
-    {
-        Vector3[] points = new Vector3[steps + 3];
-        points[0] = center;
-        for (int i = 0; i <= steps; i++)
-        {
-            float angle = Mathf.Lerp(-degrees, degrees, i / (float)steps) * Mathf.Deg2Rad;
-            Vector3 direction = Quaternion.AngleAxis(angle * Mathf.Rad2Deg, Vector3.up) * forward;
-            points[i + 1] = center + direction * radius;
-        }
-        points[points.Length - 1] = center;
-        return points;
-    }
-
-    static float HorizontalDistance(Vector3 a, Vector3 b)
-    {
-        a.y = 0f;
-        b.y = 0f;
-        return Vector3.Distance(a, b);
     }
 }
