@@ -41,6 +41,10 @@ public sealed class Room06Story : MonoBehaviour
     public string Text { get; private set; } = "";
     public string[] Choices { get; private set; } = Array.Empty<string>();
     public bool IsModal => options.Length > 0;
+    // Transient presentation cues: never serialized into chapter progress or inferred from translated text.
+    public string PresentationContext { get; private set; } = "";
+    public int PresentationPage { get; private set; }
+    public int PresentationRevision { get; private set; }
     public event Action<string> Message;
     public event Action<string> TravelRequested;
     public event Action TrialRequested;
@@ -120,6 +124,13 @@ public sealed class Room06Story : MonoBehaviour
         Text = body;
         options = next;
         Choices = Array.ConvertAll(next, option => option.label);
+        PresentationRevision++;
+    }
+
+    private void Present(string context, int page = 0)
+    {
+        PresentationContext = context;
+        PresentationPage = page;
     }
 
     public void Close()
@@ -128,6 +139,8 @@ public sealed class Room06Story : MonoBehaviour
         Text = "";
         options = Array.Empty<Option>();
         Choices = Array.Empty<string>();
+        Present("");
+        PresentationRevision++;
     }
 
     public void Choose(int zeroBased)
@@ -141,9 +154,10 @@ public sealed class Room06Story : MonoBehaviour
     public void OpenArrival()
     {
         if (State.arrivalSeen || IsModal) return;
+        Present("arrival");
         State.arrivalSeen = true;
         Save();
-        Show("Chapter V   /   Broken Faith",
+        Show("Chapter VI   /   Broken Faith",
             "The stairs climb out of the ritual hall. Above them, winter light spills through a broken rose window. " +
             "Beneath the altar lies a wet coat, cut for a hunter. You know the stitch inside its collar.\n\n" +
             "Elias came here after the infection. Find out why he left.",
@@ -158,6 +172,7 @@ public sealed class Room06Story : MonoBehaviour
             Notify(Room06Localization.Pick("Defeat the remaining enemies before examining the chapel.", "击败剩余敌人后才能调查礼拜堂。"));
             return;
         }
+        Present(id);
         switch (id)
         {
             case "checkpoint": Checkpoint(); break;
@@ -318,6 +333,7 @@ public sealed class Room06Story : MonoBehaviour
 
     private void ReadRecord(int page)
     {
+        Present("record", page);
         if (!State.archiveRead || !State.vestryRead)
         {
             Show(Room06Localization.Pick("The incomplete confession", "残缺的忏悔录"),
@@ -374,6 +390,7 @@ public sealed class Room06Story : MonoBehaviour
     private void LearnMist()
     {
         if (State.mistUnlocked || !State.recordRead || State.combatInProgress) return;
+        Present("training", 1);
         State.mistUnlocked = true;
         State.bloodB = true;
         PrimeTraining();
@@ -460,6 +477,7 @@ public sealed class Room06Story : MonoBehaviour
     public void OpenJournal()
     {
         if (State.combatInProgress) { Notify(Room06Localization.Pick("Read your journal after the encounter.", "战斗结束后再查看日志。")); return; }
+        Present("journal");
         var entries = new StringBuilder();
         entries.Append("The Blood Ritual Hall yielded one piece of Elias's antidote. His old study in the Library may hold another.\n\n");
         if (State.archiveRead)
@@ -486,6 +504,7 @@ public sealed class Room06Story : MonoBehaviour
     public void OpenLoadout()
     {
         if (State.combatInProgress) { Notify(Room06Localization.Pick("Review the skill guide after the encounter.", "战斗结束后再查看技能说明。")); return; }
+        Present("loadout");
         string activeMist = State.mistUnlocked ? "Blood Mist Dash (" + BloodMistCost + " BP, +" +
             (Fallen ? 0 : BloodMistCorruption) + " C)" : "Blood Mist Dash (unlearned)";
         string activeBurst = "Blood Burst (" + BloodBurstCost + " BP, +" +
@@ -503,6 +522,7 @@ public sealed class Room06Story : MonoBehaviour
 
     public void OpenRestart()
     {
+        Present("restart");
         Show("Start a fresh chapter?",
             Room06Localization.Pick("This replaces your chapel save, including all four encounters, clues, supplies, altar vow and seal. You will start again at the southern forecourt.",
                 "这将替换礼拜堂存档，包括四场遭遇、线索、补给、祭坛誓约和封印进度。你将从南侧前庭重新开始。"),

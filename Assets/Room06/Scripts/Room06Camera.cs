@@ -25,6 +25,9 @@ public sealed class Room06Camera : MonoBehaviour
     public Transform LockedTarget => IsLocked ? Opponent : null;
     public Vector3 LastImpactOffset { get; private set; }
     public float ImpactFovOffset => fovKick;
+    public bool CinematicActive => cinematicActive;
+    public bool CinematicReturning => cinematicActive && cinematicReturning;
+    public Vector3 CinematicFocus => cinematicFocus;
 
     Camera view;
     bool lockEnabled=true,wasDuel,initialized,hasFocus=true;
@@ -35,10 +38,18 @@ public sealed class Room06Camera : MonoBehaviour
     Quaternion stableRotation;
     const float MinimumFollowClearance=2.2f;
     static readonly float[] ClearanceAngles={30f,-30f,60f,-60f,90f,-90f,120f,-120f,180f};
+    static readonly float[] CinematicClearanceAngles={-22f,22f,-45f,45f,-75f,75f,-110f,110f,180f};
+    Object cinematicOwner;
+    Transform cinematicSubject;
+    bool cinematicActive,cinematicReturning,savedLock;
+    float savedYaw,savedPitch,savedExplorationDistance,savedDuelDistance,savedMovementYaw;
+    float cinematicFov,returnElapsed,returnDuration,returnFov;
+    Vector3 cinematicEye,cinematicFocus,returnPosition;
+    Quaternion returnRotation;
 
     Transform Opponent => chapter && chapter.Combat ? chapter.Combat.CameraTarget : null;
     bool IsDuel => chapter && chapter.Combat && chapter.Combat.CameraEncounterActive && Opponent;
-    bool InputAvailable => hasFocus && Time.unscaledTime>=inputResumeAt &&
+    bool InputAvailable => !cinematicActive && hasFocus && Time.unscaledTime>=inputResumeAt &&
         (!chapter || (!chapter.Overlay && (!chapter.Combat || !chapter.Combat.InputBlocked)));
     Vector3 PlayerAnchor => target.position+Vector3.up*1.30f;
 
@@ -68,6 +79,155 @@ public sealed class Room06Camera : MonoBehaviour
     }
 
     public void SetLock(bool enabled) => lockEnabled=enabled;
+
+    // One owner submits a pose; this component remains the only writer of the
+    // gameplay camera. Dialogue code never disables/re-enables the follow rig.
+    public bool BeginCinematic(Object owner)
+    {
+        if(!owner || !target || (cinematicActive && cinematicOwner!=owner))return false;
+        if(!view)view=GetComponent<Camera>();
+        if(!initialized)SnapToTarget();
+        if(!cinematicActive)
+        {
+            savedYaw=orbitYaw;savedPitch=orbitPitch;savedLock=lockEnabled;
+            savedExplorationDistance=explorationDistance;savedDuelDistance=duelDistance;
+            savedMovementYaw=movementYawOffset;
+            cinematicEye=transform.position;cinematicFocus=PlayerAnchor;cinematicFov=view.fieldOfView;
+        }
+        cinematicOwner=owner;cinematicActive=true;cinematicReturning=false;
+        kick=kickVelocity=Vector3.zero;fovKick=parryFraming=0;
+        deflectionCloseUntil=bloodLockBreakTime=float.NegativeInfinity;
+        return true;
+    }
+
+    public void SetCinematicPose(Object owner,Vector3 eye,Vector3 focus,float fov,Transform subject=null)
+    {
+        if(!cinematicActive || cinematicOwner!=owner)return;
+        cinematicEye=eye;cinematicFocus=focus;cinematicFov=Mathf.Clamp(fov,30f,70f);
+        cinematicSubject=subject;cinematicReturning=false;
+    }
+
+    public void EndCinematic(Object owner,float seconds=.45f)
+    {
+        if(!cinematicActive || cinematicOwner!=owner)return;
+        RestoreOrbitSettings();
+        if(seconds<=0 || !target){FinishCinematic();return;}
+        if(cinematicReturning)return;
+        cinematicReturning=true;returnElapsed=0;returnDuration=Mathf.Max(.05f,seconds);
+        returnPosition=transform.position;returnRotation=transform.rotation;returnFov=view.fieldOfView;
+    }
+
+    void RestoreOrbitSettings()
+    {
+        orbitYaw=savedYaw;orbitPitch=savedPitch;lockEnabled=savedLock;
+        explorationDistance=savedExplorationDistance;duelDistance=savedDuelDistance;
+        movementYawOffset=savedMovementYaw;
+    }
+
+    void FinishCinematic()
+    {
+        if(!cinematicActive)return;
+        RestoreOrbitSettings();
+        cinematicActive=cinematicReturning=false;cinematicOwner=null;cinematicSubject=null;
+        inputResumeAt=Time.unscaledTime+.08f;
+        if(target)
+        {
+            SnapToTarget();
+            if(chapter && chapter.World)chapter.World.UpdateCameraCutaway(transform.position,target.position);
+        }
+    }
+
+    bool TickCinematic(float dt)
+    {
+        if(!cinematicActive)return false;
+        if(!cinematicOwner){FinishCinematic();return false;}
+        if(cinematicReturning)
+        {
+            returnElapsed+=dt;
+            float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(returnElapsed/returnDuration));
+            DesiredView(out var normalPosition,out var normalFocus,out var normalFov);
+            var rotation=Quaternion.LookRotation(normalFocus-normalPosition);
+            Vector3 position=Vector3.Lerp(returnPosition,normalPosition,t);
+            position=AvoidGeometry(PlayerAnchor,position);
+            if(NeedsFollowClearance(position))position=normalPosition;
+            transform.SetPositionAndRotation(position,Quaternion.Slerp(returnRotation,rotation,t));
+            view.fieldOfView=Mathf.Lerp(returnFov,normalFov,t);
+            cinematicFocus=Vector3.Lerp(cinematicFocus,PlayerAnchor,t);
+            if(chapter && chapter.World)chapter.World.UpdateCameraCutaway(position,target.position);
+            if(returnElapsed>=returnDuration)FinishCinematic();
+            return true;
+        }
+        Vector3 eye=ClearCinematicPosition(cinematicFocus,cinematicEye,cinematicSubject,cinematicFov);
+        // Leave the evidence in the upper half, above the unchanged dialogue.
+        float distance=Vector3.Distance(eye,cinematicFocus);
+        Vector3 aim=cinematicFocus-Vector3.up*(distance*Mathf.Tan(cinematicFov*.5f*Mathf.Deg2Rad)*.24f);
+        if((aim-eye).sqrMagnitude<.001f)aim=eye+transform.forward;
+        transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim-eye));
+        view.fieldOfView=cinematicFov;
+        LastImpactOffset=Vector3.zero;
+        // Restore the world as a stage. A subject such as the rose window is
+        // itself registered for follow cutaway; aiming that system at the prop
+        // would hide the very object this shot is meant to show.
+        if(chapter && chapter.World)chapter.World.UpdateCameraCutaway(eye,eye);
+        return true;
+    }
+
+    bool IgnoreCinematicCollider(Collider collider,Transform subject)
+    {
+        return !collider || collider.gameObject.layer==9 ||
+            (target && collider.transform.IsChildOf(target)) ||
+            (subject && collider.transform.IsChildOf(subject));
+    }
+
+    Vector3 CastCinematicPosition(Vector3 focus,Vector3 desired,Transform subject,float radius)
+    {
+        Vector3 offset=desired-focus;
+        float distance=offset.magnitude;
+        if(distance<.001f)return desired;
+        Vector3 direction=offset/distance;
+        foreach(var hit in Physics.SphereCastAll(focus,radius,direction,distance,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(IgnoreCinematicCollider(hit.collider,subject))continue;
+            distance=Mathf.Min(distance,Mathf.Max(.08f,hit.distance-.08f));
+        }
+        return focus+direction*distance;
+    }
+
+    bool CinematicLensClear(Vector3 point,Transform subject,float radius)
+    {
+        foreach(var collider in Physics.OverlapSphere(point,radius,~0,QueryTriggerInteraction.Ignore))
+            if(!IgnoreCinematicCollider(collider,subject))return false;
+        return true;
+    }
+
+    Vector3 ClearCinematicPosition(Vector3 focus,Vector3 desired,Transform subject,float fov)
+    {
+        float radius=Mathf.Clamp(view.nearClipPlane*Mathf.Tan(fov*.5f*Mathf.Deg2Rad)*Mathf.Max(1,view.aspect),.20f,.38f);
+        Vector3 offset=desired-focus;
+        float ideal=offset.magnitude;
+        Vector3 best=CastCinematicPosition(focus,desired,subject,radius);
+        float bestDistance=Vector3.Distance(best,focus);
+        bool bestClear=CinematicLensClear(best,subject,radius);
+        if(bestClear && bestDistance>=Mathf.Min(1.1f,ideal*.52f))return best;
+        float bestScore=bestClear ? bestDistance : -1000;
+        foreach(float angle in CinematicClearanceAngles)
+        {
+            Vector3 candidate=CastCinematicPosition(focus,focus+Quaternion.AngleAxis(angle,Vector3.up)*offset,subject,radius);
+            if(!CinematicLensClear(candidate,subject,radius))continue;
+            float score=Vector3.Distance(candidate,focus)-Mathf.Abs(angle)*.004f;
+            if(score<=bestScore)continue;
+            best=candidate;bestScore=score;bestClear=true;
+        }
+        if(bestClear)return best;
+        // A marker can be authored within a plinth. Try a raised ray rather than
+        // place the near plane inside that solid when all horizontal rays fail.
+        for(int i=1;i<=4;i++)
+        {
+            Vector3 raised=CastCinematicPosition(focus+Vector3.up*i*.35f,desired+Vector3.up*i*.35f,subject,radius);
+            if(CinematicLensClear(raised,subject,radius))return raised;
+        }
+        return target ? ClearFollowPosition(desired) : best;
+    }
 
     public void AlignMovementToView()
     {
@@ -201,6 +361,7 @@ public sealed class Room06Camera : MonoBehaviour
     void LateUpdate()
     {
         if(!target)return;
+        if(TickCinematic(Mathf.Min(Time.unscaledDeltaTime,.1f)))return;
         if(!initialized || Vector3.Distance(followedPosition,target.position)>12)SnapToTarget();
         bool duel=IsDuel;
         if(duel && !wasDuel)lockEnabled=true;
@@ -293,6 +454,7 @@ public sealed class Room06Camera : MonoBehaviour
 
     void OnDisable()
     {
+        if(cinematicActive)FinishCinematic();
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
         if(chapter && chapter.World && target)

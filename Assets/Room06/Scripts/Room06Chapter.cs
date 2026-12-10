@@ -40,6 +40,7 @@ public sealed class Room06Chapter : MonoBehaviour
     public Room06World World { get; private set; }
     public Transform Hunter { get; private set; }
     public Camera View { get; private set; }
+    public Room06CinematicDirector Cinematics { get; private set; }
     public bool Paused { get; private set; }
     public bool MapOpen { get; private set; }
     public bool ControlsOpen { get; private set; }
@@ -47,7 +48,8 @@ public sealed class Room06Chapter : MonoBehaviour
     public string Toast { get; private set; }
     public float ToastUntil { get; private set; }
     public int Nearby { get; private set; } = -1;
-    public bool Overlay => Story && (Story.IsModal || Paused || MapOpen || Boundary != null);
+    public bool Overlay => Story && (Story.IsModal || Paused || MapOpen || Boundary != null ||
+        (Cinematics && Cinematics.BlocksInput));
     Room06HUD hud;
     Room06Sound soundscape;
     int approaching = -1, inputLockFrame;
@@ -98,6 +100,8 @@ public sealed class Room06Chapter : MonoBehaviour
         if (cameraRig) { cameraRig.target = Hunter; cameraRig.chapter = this; }
         var legacyCamera = View.GetComponent<DemoCamera>();
         if (legacyCamera) legacyCamera.enabled = false;
+        Cinematics = gameObject.AddComponent<Room06CinematicDirector>();
+        Cinematics.Bind(this);
         Combat.InteractClick = ClickWorld;
         hud = gameObject.AddComponent<Room06HUD>();
         hud.Chapter = this;
@@ -126,15 +130,17 @@ public sealed class Room06Chapter : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.H)) ControlsOpen = !ControlsOpen;
         if (Overlay)
         {
+            if (Cinematics && (Cinematics.Active || Cinematics.IsReturning) && Input.GetKeyDown(KeyCode.Space))
+            {
+                Cinematics.SkipMotion(); SuppressClick(); return;
+            }
             if (MapOpen && Input.GetKeyDown(KeyCode.M))
             {
                 Resume(); BlockGameplay(); return;
             }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (Story.IsModal) Story.Close();
-                else Resume();
-                SuppressClick();
+                HandleEscape();
             }
             else if (Story.IsModal)
             {
@@ -146,7 +152,7 @@ public sealed class Room06Chapter : MonoBehaviour
             BlockGameplay();
             return;
         }
-        if (Input.GetKeyDown(KeyCode.Escape)) { Paused = true; BlockGameplay(); return; }
+        if (Input.GetKeyDown(KeyCode.Escape)) { Pause(); return; }
         if (Input.GetKeyDown(KeyCode.M)) { OpenMap(); BlockGameplay(); return; }
         CheckEncounters();
         if (!Combat.Busy && Input.GetKeyDown(KeyCode.I)) { Story.OpenJournal(); BlockGameplay(); return; }
@@ -288,6 +294,7 @@ public sealed class Room06Chapter : MonoBehaviour
 
     public void Quit()
     {
+        if (Cinematics) Cinematics.Cancel(true);
         Story.Save();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
@@ -304,16 +311,26 @@ public sealed class Room06Chapter : MonoBehaviour
         if (overlay) approaching = -1;
     }
     public void Choose(int index) { Story.Choose(index); SuppressClick(); }
+    public void HandleEscape()
+    {
+        if (Paused || MapOpen || Boundary != null) Resume();
+        else if (Story && Story.IsModal) Story.Close();
+        else Resume();
+        if (Cinematics) Cinematics.Cancel();
+        SuppressClick();
+    }
     public void ShowToast(string message) { Toast = message; ToastUntil = Time.unscaledTime + 4.5f; }
+    public void Pause() { if (Cinematics) Cinematics.Cancel(true); Paused = true; BlockGameplay(); }
     public void Resume() { Paused = false; MapOpen = false; Boundary = null; SuppressClick(); }
-    public void OpenMap() { Paused = false; MapOpen = true; SuppressClick(); }
-    public void RestartPrompt() { Paused = false; Boundary = null; Story.OpenRestart(); SuppressClick(); }
-    public void OpenJournal() { Paused = false; Story.OpenJournal(); SuppressClick(); }
-    public void OpenLoadout() { Paused = false; Story.OpenLoadout(); SuppressClick(); }
+    public void OpenMap() { if (Cinematics) Cinematics.Cancel(true); Paused = false; MapOpen = true; SuppressClick(); }
+    public void RestartPrompt() { if (Cinematics) Cinematics.Cancel(true); Paused = false; Boundary = null; Story.OpenRestart(); SuppressClick(); }
+    public void OpenJournal() { if (Cinematics) Cinematics.Cancel(true); Paused = false; Story.OpenJournal(); SuppressClick(); }
+    public void OpenLoadout() { if (Cinematics) Cinematics.Cancel(true); Paused = false; Story.OpenLoadout(); SuppressClick(); }
     void SuppressClick() { inputLockFrame = Time.frameCount + 1; BlockGameplay(); }
     void StartTrial() { Combat.BeginTrial(); }
     void Travel(string id)
     {
+        if (Cinematics) Cinematics.Cancel(true);
         var target = id == "bell" ? bellScene : id == "throne" ? throneScene : previousScene;
         if (!string.IsNullOrEmpty(target) && Application.CanStreamedLevelBeLoaded(target))
         {
@@ -325,9 +342,10 @@ public sealed class Room06Chapter : MonoBehaviour
         }
         else { Boundary = id; soundscape.Chime(true); BlockGameplay(); }
     }
-    void Reload() { Time.timeScale = 1; SceneManager.LoadScene(gameObject.scene.name); }
+    void Reload() { if (Cinematics) Cinematics.Cancel(true); Time.timeScale = 1; SceneManager.LoadScene(gameObject.scene.name); }
     void OnDestroy()
     {
+        if (Cinematics) Cinematics.Cancel(true);
         Time.timeScale = 1;
         if (!Story) return;
         if (Combat) Combat.Feedback -= ActionFeedback;

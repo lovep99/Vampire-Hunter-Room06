@@ -44,6 +44,7 @@ public sealed class Room06Combat : MonoBehaviour
         EncounterId > 0 ? story.EncounterTitle : "";
     public bool Busy => action != ActionState.Free || (Motion && Motion.NativeBusy);
     public float Stamina => 100;
+    public float RegenerationCooldown => Mathf.Max(0, regenReady - Time.time);
     public bool IsGuarding => Motion && Motion.ParryRaised;
     public bool IsEquipped => true;
     public float ComboCooldown => RangedCooldown;

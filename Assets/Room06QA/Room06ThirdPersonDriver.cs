@@ -95,7 +95,7 @@ public sealed partial class Room06ThirdPersonDriver : MonoBehaviour
     IEnumerator Quiet()
     {
         story.Close();chapter.Resume();motion.Stop(true);motion.SetManualInput(null);
-        yield return Await(()=>!chapter.Overlay && !combat.InputBlocked && !combat.Busy,7,
+        yield return Await(()=>!chapter.Overlay && !combat.InputBlocked && !combat.Busy && (!chapter.Cinematics || (!chapter.Cinematics.Active && !chapter.Cinematics.IsReturning)),7,
             "Control returns after dialogue or the native action.");
     }
     IEnumerator Picture(string name,bool chinese=true,int width=1600,int height=900,float settle=.6f)

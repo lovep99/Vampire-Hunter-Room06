@@ -61,3 +61,7 @@
 - Viking Village 火把及既有环境素材、LibraryHall / Courtyard 的石材、雕像、拱门、书籍、植物和其他环境依赖：继承团队资源与来源记录。本章对火把副本重映射 GUID、适配 URP，并移除手持物的烟雾、火星与碰撞体，没有将原素材重新声明为 CC0。
 
 上述列表说明来源和核查边界，不补授未取得的权利。公开仓库也不等于其中每个第三方资源都提供了独立的开源或原始素材再分发许可；需要进一步使用或再分发时，应依据对应原作者许可与项目保留的授权记录。
+
+## December 10 UI and presentation
+
+Room06 adapts the shared ChapterHudRenderer/StoryUi/FieldNotesJournal procedural visuals from JeremiahTaorong/Vampire-Hunter commit 72f8ddbc94a56de29afcca459f2499a2733851c2. The new shot design uses the existing chapel and actors. Bebas Neue Regular is reused from the upstream ChapterReveal resources under SIL OFL 1.1; its license and source note are preserved under Assets/Room06/Resources/Presentation. The original chapter audio and other third-party credits remain applicable.

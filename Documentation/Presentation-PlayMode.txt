@@ -1,0 +1,404 @@
+Room 06 UI / cinematic integration · Unity 6000.6.2f1
+Scope: actual Unity rendering, transforms, world collision and shared gameplay/menu methods. OS key/mouse events are not synthesized. UI layout assertions use the rectangles/text captured by the actual draw calls; appearance is reviewed separately from screenshots.
+Story fixtures explicitly set cleared-room/evidence state to isolate presentation. They are not a route playthrough. The legacy combat regression is run and reported separately.
+The live chapter binds its cinematic director, unified HUD and existing third-person rig.
+The original save-state source and schema remain byte-for-byte unchanged.
+All three original confession pages remain unchanged.
+The real fresh-save arrival opens its story page and chapter reveal.
+The arrival performs real camera movement while the story pauses gameplay.
+Arrival movement and attack inputs are blocked while the cinematic advances on unscaled time.
+arrival renders exactly the current story choices.
+arrival keeps every choice inside the visible screen.
+arrival choice 1 retains its localized label.
+arrival displays the exact current localized story page rather than a stale cinematic caption.
+arrival keeps readable text in a bounded viewport with scrolling when content is taller.
+arrival keeps its actual focus point visible above the caption area.
+arrival keeps the story subject out of the rendered reading-text viewport.
+arrival keeps the rendered camera outside solid chapel geometry.
+arrival does not hide the story focus behind a full wall.
+01-arrival-cn renders at 1600 × 900.
+Skipping camera motion preserves the arrival text, open choice and saved story state.
+The same escape handler used by real input cancels the reveal and returns camera ownership.
+ISOLATED STORY SETUP: mark encounters clear for station-only presentation checks; retain all original callbacks/text.
+Closing presentation restores the free camera, gameplay input and normal time.
+02-gameplay-1600 renders at 1600 × 900.
+1600 gameplay draws bounded vitals, objective, compass and journal regions.
+1600 places health and the objective in the upstream Prologue/Courtyard upper-left hierarchy.
+1600 uses the upstream top-centre compass and upper-right journal placement.
+1600 draws all four real Q/R/T/G skill cards and their state inside the lower-right HUD.
+1600 shows each skill binding once without covering the bottom control hint.
+1600 skill cards 1 and 2 remain separate click/read regions.
+1600 skill cards 1 and 3 remain separate click/read regions.
+1600 skill cards 1 and 4 remain separate click/read regions.
+1600 skill cards 2 and 3 remain separate click/read regions.
+1600 skill cards 2 and 4 remain separate click/read regions.
+1600 skill cards 3 and 4 remain separate click/read regions.
+1600 presents this chapter's accepted action bindings instead of replacing them with the upstream chapter controls.
+02-gameplay-1366 renders at 1366 × 768.
+1366 gameplay draws bounded vitals, objective, compass and journal regions.
+1366 places health and the objective in the upstream Prologue/Courtyard upper-left hierarchy.
+1366 uses the upstream top-centre compass and upper-right journal placement.
+1366 draws all four real Q/R/T/G skill cards and their state inside the lower-right HUD.
+1366 shows each skill binding once without covering the bottom control hint.
+1366 skill cards 1 and 2 remain separate click/read regions.
+1366 skill cards 1 and 3 remain separate click/read regions.
+1366 skill cards 1 and 4 remain separate click/read regions.
+1366 skill cards 2 and 3 remain separate click/read regions.
+1366 skill cards 2 and 4 remain separate click/read regions.
+1366 skill cards 3 and 4 remain separate click/read regions.
+1366 presents this chapter's accepted action bindings instead of replacing them with the upstream chapter controls.
+02-gameplay-1280 renders at 1280 × 720.
+1280 gameplay draws bounded vitals, objective, compass and journal regions.
+1280 places health and the objective in the upstream Prologue/Courtyard upper-left hierarchy.
+1280 uses the upstream top-centre compass and upper-right journal placement.
+1280 draws all four real Q/R/T/G skill cards and their state inside the lower-right HUD.
+1280 shows each skill binding once without covering the bottom control hint.
+1280 skill cards 1 and 2 remain separate click/read regions.
+1280 skill cards 1 and 3 remain separate click/read regions.
+1280 skill cards 1 and 4 remain separate click/read regions.
+1280 skill cards 2 and 3 remain separate click/read regions.
+1280 skill cards 2 and 4 remain separate click/read regions.
+1280 skill cards 3 and 4 remain separate click/read regions.
+1280 presents this chapter's accepted action bindings instead of replacing them with the upstream chapter controls.
+ISOLATED SKILL-CARD FIXTURE: change only test-save resources, then exercise the actual Q/T/G action entries and observe rendered card updates.
+Unlearned blood mist and empty BP/potion reserves produce explicit unavailable card states.
+The empty tincture card agrees with the real healing action rejecting an empty inventory.
+Learning Q changes its locked explanation to the current insufficient-blood state.
+Supplying exactly the real blood-mist cost enables its rendered Q card.
+The enabled Q card corresponds to a real accepted blood-mist cast.
+The actual mist cast consumes its blood cost and immediately makes the Q card unavailable.
+The T card reports the actual two-item inventory and becomes usable while the hunter is injured.
+The real T action begins drinking the available tincture.
+Completing the actual tincture channel consumes exactly one stored item.
+The completed drink heals the hunter and refreshes the rendered inventory from two to one.
+Fallen state blocks the tincture card/action while leaving blood regeneration available at its actual nine-BP cost.
+The real G action accepts nine BP and begins blood regeneration.
+The actual blood-regeneration channel finishes and heals the hunter.
+Regeneration spends exactly nine BP and its card shows the resulting real cooldown.
+Refilling BP does not falsely mark regeneration ready before its gameplay cooldown expires.
+The G card returns to ready when the actual cooldown expires with enough blood and missing health.
+02b-four-skill-resource-states-cn renders at 1600 × 900.
+Skill-card resource fixtures restore the original isolated story state before narrative checks.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby altar starts its authored story camera.
+altar renders exactly the current story choices.
+altar keeps every choice inside the visible screen.
+altar choice 1 retains its localized label.
+altar choices 1 and 2 do not overlap.
+altar choices 1 and 3 do not overlap.
+altar choice 2 retains its localized label.
+altar choices 2 and 3 do not overlap.
+altar choice 3 retains its localized label.
+altar displays the exact current localized story page rather than a stale cinematic caption.
+altar keeps readable text in a bounded viewport with scrolling when content is taller.
+altar keeps its actual focus point visible above the caption area.
+altar keeps the story subject out of the rendered reading-text viewport.
+altar keeps the rendered camera outside solid chapel geometry.
+altar does not hide the story focus behind a full wall.
+Fast-forwarding a vow shot neither selects a vow nor removes any of the three choices.
+03-altar-choice-cn renders at 1600 × 900.
+altar English renders exactly the current story choices.
+altar English keeps every choice inside the visible screen.
+altar English choice 1 retains its localized label.
+altar English choices 1 and 2 do not overlap.
+altar English choices 1 and 3 do not overlap.
+altar English choice 2 retains its localized label.
+altar English choices 2 and 3 do not overlap.
+altar English choice 3 retains its localized label.
+altar English displays the exact current localized story page rather than a stale cinematic caption.
+altar English keeps readable text in a bounded viewport with scrolling when content is taller.
+Changing dialogue language preserves the current choice transaction.
+04-altar-choice-en-1366 renders at 1366 × 768.
+Closing presentation restores the free camera, gameplay input and normal time.
+Escape leaves the vow undecided and restores the original yaw, pitch, exploration/combat zoom and target-lock preference.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby altar starts its authored story camera.
+altar renders exactly the current story choices.
+altar keeps every choice inside the visible screen.
+altar choice 1 retains its localized label.
+altar choices 1 and 2 do not overlap.
+altar choices 1 and 3 do not overlap.
+altar choice 2 retains its localized label.
+altar choices 2 and 3 do not overlap.
+altar choice 3 retains its localized label.
+altar displays the exact current localized story page rather than a stale cinematic caption.
+altar keeps readable text in a bounded viewport with scrolling when content is taller.
+altar keeps its actual focus point visible above the caption area.
+altar keeps the story subject out of the rendered reading-text viewport.
+altar keeps the rendered camera outside solid chapel geometry.
+altar does not hide the story focus behind a full wall.
+Closing presentation restores the free camera, gameplay input and normal time.
+Selecting the actual first choice still commits the original silver vow exactly once.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby altar starts its authored story camera.
+altar renders exactly the current story choices.
+altar keeps every choice inside the visible screen.
+altar choice 1 retains its localized label.
+altar displays the exact current localized story page rather than a stale cinematic caption.
+altar keeps readable text in a bounded viewport with scrolling when content is taller.
+altar keeps its actual focus point visible above the caption area.
+altar keeps the story subject out of the rendered reading-text viewport.
+altar keeps the rendered camera outside solid chapel geometry.
+altar does not hide the story focus behind a full wall.
+Closing presentation restores the free camera, gameplay input and normal time.
+Revisiting the spent altar does not duplicate its persistent reward.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby record starts its authored story camera.
+record renders exactly the current story choices.
+record keeps every choice inside the visible screen.
+record choice 1 retains its localized label.
+record choices 1 and 2 do not overlap.
+record choice 2 retains its localized label.
+record displays the exact current localized story page rather than a stale cinematic caption.
+record keeps readable text in a bounded viewport with scrolling when content is taller.
+record keeps its actual focus point visible above the caption area.
+record keeps the story subject out of the rendered reading-text viewport.
+record keeps the rendered camera outside solid chapel geometry.
+record does not hide the story focus behind a full wall.
+Turning the first page updates the same cinematic without a close-to-follow flash or premature completion.
+record page two renders exactly the current story choices.
+record page two keeps every choice inside the visible screen.
+record page two choice 1 retains its localized label.
+record page two choices 1 and 2 do not overlap.
+record page two choice 2 retains its localized label.
+record page two displays the exact current localized story page rather than a stale cinematic caption.
+record page two keeps readable text in a bounded viewport with scrolling when content is taller.
+The final original page synchronizes its shot/caption revision and retains the original record-read commit timing.
+record page three renders exactly the current story choices.
+record page three keeps every choice inside the visible screen.
+record page three choice 1 retains its localized label.
+record page three displays the exact current localized story page rather than a stale cinematic caption.
+record page three keeps readable text in a bounded viewport with scrolling when content is taller.
+05-confession-third-page-cn renders at 1600 × 900.
+Repeated fast skips settle the shot without auto-closing or rewriting the final confession.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby archive starts its authored story camera.
+archive renders exactly the current story choices.
+archive keeps every choice inside the visible screen.
+archive choice 1 retains its localized label.
+archive displays the exact current localized story page rather than a stale cinematic caption.
+archive keeps readable text in a bounded viewport with scrolling when content is taller.
+archive keeps its actual focus point visible above the caption area.
+archive keeps the story subject out of the rendered reading-text viewport.
+archive keeps the rendered camera outside solid chapel geometry.
+archive does not hide the story focus behind a full wall.
+06-station-archive renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby vestry starts its authored story camera.
+vestry renders exactly the current story choices.
+vestry keeps every choice inside the visible screen.
+vestry choice 1 retains its localized label.
+vestry displays the exact current localized story page rather than a stale cinematic caption.
+vestry keeps readable text in a bounded viewport with scrolling when content is taller.
+vestry keeps its actual focus point visible above the caption area.
+vestry keeps the story subject out of the rendered reading-text viewport.
+vestry keeps the rendered camera outside solid chapel geometry.
+vestry does not hide the story focus behind a full wall.
+06-station-vestry renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby training starts its authored story camera.
+training renders exactly the current story choices.
+training keeps every choice inside the visible screen.
+training choice 1 retains its localized label.
+training choices 1 and 2 do not overlap.
+training choice 2 retains its localized label.
+training displays the exact current localized story page rather than a stale cinematic caption.
+training keeps readable text in a bounded viewport with scrolling when content is taller.
+training keeps its actual focus point visible above the caption area.
+training keeps the story subject out of the rendered reading-text viewport.
+training keeps the rendered camera outside solid chapel geometry.
+training does not hide the story focus behind a full wall.
+06-station-training renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby checkpoint starts its authored story camera.
+checkpoint renders exactly the current story choices.
+checkpoint keeps every choice inside the visible screen.
+checkpoint choice 1 retains its localized label.
+checkpoint choices 1 and 2 do not overlap.
+checkpoint choice 2 retains its localized label.
+checkpoint displays the exact current localized story page rather than a stale cinematic caption.
+checkpoint keeps readable text in a bounded viewport with scrolling when content is taller.
+checkpoint keeps its actual focus point visible above the caption area.
+checkpoint keeps the story subject out of the rendered reading-text viewport.
+checkpoint keeps the rendered camera outside solid chapel geometry.
+checkpoint does not hide the story focus behind a full wall.
+06-station-checkpoint renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby bell starts its authored story camera.
+bell renders exactly the current story choices.
+bell keeps every choice inside the visible screen.
+bell choice 1 retains its localized label.
+bell choices 1 and 2 do not overlap.
+bell choice 2 retains its localized label.
+bell displays the exact current localized story page rather than a stale cinematic caption.
+bell keeps readable text in a bounded viewport with scrolling when content is taller.
+bell keeps its actual focus point visible above the caption area.
+bell keeps the story subject out of the rendered reading-text viewport.
+bell keeps the rendered camera outside solid chapel geometry.
+bell does not hide the story focus behind a full wall.
+06-station-bell renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby font starts its authored story camera.
+font renders exactly the current story choices.
+font keeps every choice inside the visible screen.
+font choice 1 retains its localized label.
+font choices 1 and 2 do not overlap.
+font choice 2 retains its localized label.
+font displays the exact current localized story page rather than a stale cinematic caption.
+font keeps readable text in a bounded viewport with scrolling when content is taller.
+font keeps its actual focus point visible above the caption area.
+font keeps the story subject out of the rendered reading-text viewport.
+font keeps the rendered camera outside solid chapel geometry.
+font does not hide the story focus behind a full wall.
+A real inserted wall makes the cinematic camera find clearance instead of clipping or leaving its subject hidden.
+07-cinematic-obstruction-clearance renders at 1600 × 900.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby font starts its authored story camera.
+font renders exactly the current story choices.
+font keeps every choice inside the visible screen.
+font choice 1 retains its localized label.
+font choices 1 and 2 do not overlap.
+font choice 2 retains its localized label.
+font displays the exact current localized story page rather than a stale cinematic caption.
+font keeps readable text in a bounded viewport with scrolling when content is taller.
+font keeps its actual focus point visible above the caption area.
+font keeps the story subject out of the rendered reading-text viewport.
+font keeps the rendered camera outside solid chapel geometry.
+font does not hide the story focus behind a full wall.
+Opening the real map releases the story camera while preserving gameplay pause.
+The codex map legend and wrapped objective occupy separate visible reading regions.
+08-map-cn-1366 renders at 1366 × 768.
+Resizing the open codex to 1366 pixels preserves the map legend/objective separation.
+Chinese map at 1366 pixels fits the actual 简体中文 font within CompactChoice's padded single-line label.
+Chinese map at 1366 pixels fits the actual English font within CompactChoice's padded single-line label.
+Chinese map at 1366 pixels keeps the language selectors separate.
+Closing presentation restores the free camera, gameplay input and normal time.
+Map/escape transitions preserve an unchosen purification transaction.
+The field journal uses its codex layout without claiming a story camera.
+journal renders exactly the current story choices.
+journal keeps every choice inside the visible screen.
+journal choice 1 retains its localized label.
+journal choices 1 and 2 do not overlap.
+journal choice 2 retains its localized label.
+journal displays the exact current localized story page rather than a stale cinematic caption.
+journal keeps readable text in a bounded viewport with scrolling when content is taller.
+09-journal-cn-1280 renders at 1280 × 720.
+Chinese journal at 1280 pixels fits the actual 简体中文 font within CompactChoice's padded single-line label.
+Chinese journal at 1280 pixels fits the actual English font within CompactChoice's padded single-line label.
+Chinese journal at 1280 pixels keeps the language selectors separate.
+Closing presentation restores the free camera, gameplay input and normal time.
+The real skill guide uses the matching codex layout without a cinematic.
+loadout renders exactly the current story choices.
+loadout keeps every choice inside the visible screen.
+loadout choice 1 retains its localized label.
+loadout displays the exact current localized story page rather than a stale cinematic caption.
+loadout keeps readable text in a bounded viewport with scrolling when content is taller.
+10-skills-en-1366 renders at 1366 × 768.
+English skill guide at 1366 pixels fits the actual 简体中文 font within CompactChoice's padded single-line label.
+English skill guide at 1366 pixels fits the actual English font within CompactChoice's padded single-line label.
+English skill guide at 1366 pixels keeps the language selectors separate.
+Closing presentation restores the free camera, gameplay input and normal time.
+The shared real pause entry suspends play and displays settings without a story-camera owner.
+Pause actions and both language buttons remain inside the visible screen.
+English pause menu at 1366 pixels fits the actual 简体中文 font within CompactChoice's padded single-line label.
+English pause menu at 1366 pixels fits the actual English font within CompactChoice's padded single-line label.
+English pause menu at 1366 pixels keeps the language selectors separate.
+11-pause-cn renders at 1600 × 900.
+Chinese pause menu at 1600 pixels fits the actual 简体中文 font within CompactChoice's padded single-line label.
+Chinese pause menu at 1600 pixels fits the actual English font within CompactChoice's padded single-line label.
+Chinese pause menu at 1600 pixels keeps the language selectors separate.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+The regression first builds the actual Chinese multi-line control guide and its registered translations.
+Switching from the Chinese control guide preserves arbitrary English line breaks and paragraphs exactly.
+Switching from the Chinese control guide preserves arbitrary English line breaks and paragraphs exactly.
+The actual English map retains its multi-line route descriptions without inserting an air-attack suffix at newlines.
+08b-map-en-after-chinese-controls renders at 1366 × 768.
+English map after reading Chinese controls fits the actual 简体中文 font within CompactChoice's padded single-line label.
+English map after reading Chinese controls fits the actual English font within CompactChoice's padded single-line label.
+English map after reading Chinese controls keeps the language selectors separate.
+Closing presentation restores the free camera, gameplay input and normal time.
+The actual English pause body preserves the control guide exactly and mentions the intended air attack only once.
+11b-pause-en-after-chinese-controls renders at 1366 × 768.
+Closing presentation restores the free camera, gameplay input and normal time.
+The Chinese-to-English guide, map and pause round trip leaves chapter progress unchanged.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby record starts its authored story camera.
+record renders exactly the current story choices.
+record keeps every choice inside the visible screen.
+record choice 1 retains its localized label.
+record choices 1 and 2 do not overlap.
+record choice 2 retains its localized label.
+record displays the exact current localized story page rather than a stale cinematic caption.
+record keeps readable text in a bounded viewport with scrolling when content is taller.
+record keeps its actual focus point visible above the caption area.
+record keeps the story subject out of the rendered reading-text viewport.
+record keeps the rendered camera outside solid chapel geometry.
+record does not hide the story focus behind a full wall.
+Rapid repeat visit 1 presents the final chosen page without a stale intermediate camera owner.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby record starts its authored story camera.
+record renders exactly the current story choices.
+record keeps every choice inside the visible screen.
+record choice 1 retains its localized label.
+record choices 1 and 2 do not overlap.
+record choice 2 retains its localized label.
+record displays the exact current localized story page rather than a stale cinematic caption.
+record keeps readable text in a bounded viewport with scrolling when content is taller.
+record keeps its actual focus point visible above the caption area.
+record keeps the story subject out of the rendered reading-text viewport.
+record keeps the rendered camera outside solid chapel geometry.
+record does not hide the story focus behind a full wall.
+Rapid repeat visit 2 presents the final chosen page without a stale intermediate camera owner.
+Closing presentation restores the free camera, gameplay input and normal time.
+Closing presentation restores the free camera, gameplay input and normal time.
+Inspecting nearby record starts its authored story camera.
+record renders exactly the current story choices.
+record keeps every choice inside the visible screen.
+record choice 1 retains its localized label.
+record choices 1 and 2 do not overlap.
+record choice 2 retains its localized label.
+record displays the exact current localized story page rather than a stale cinematic caption.
+record keeps readable text in a bounded viewport with scrolling when content is taller.
+record keeps its actual focus point visible above the caption area.
+record keeps the story subject out of the rendered reading-text viewport.
+record keeps the rendered camera outside solid chapel geometry.
+record does not hide the story focus behind a full wall.
+Rapid repeat visit 3 presents the final chosen page without a stale intermediate camera owner.
+Closing presentation restores the free camera, gameplay input and normal time.
+Repeated dialogue and codex visits leak neither scene cameras nor audio listeners.
+Closing repeated cinematic visits removes their temporary fill light and restores the hunter's normal animator clock.
+Reading the confession through the distant journal shows its page without flying the camera across the map.
+remote confession renders exactly the current story choices.
+remote confession keeps every choice inside the visible screen.
+remote confession choice 1 retains its localized label.
+remote confession choices 1 and 2 do not overlap.
+remote confession choice 2 retains its localized label.
+remote confession displays the exact current localized story page rather than a stale cinematic caption.
+remote confession keeps readable text in a bounded viewport with scrolling when content is taller.
+Closing presentation restores the free camera, gameplay input and normal time.
+ISOLATED COMBAT/RELOAD SETUP: create a real forecourt encounter solely to check presentation ownership and death cleanup.
+The physical threshold starts a real encounter for camera-ownership checks.
+Story inspection cannot take the camera or display dialogue during a live combat transaction.
+The unified combat HUD presents the live enemy bar inside the viewport.
+12-combat-unified-cn renders at 1600 × 900.
+The combat R card and actual blood-burst action both reject an empty blood reserve.
+Restoring enough blood in a real encounter enables the R card and the actual blood-burst cast.
+A real blood burst spends the displayed skill cost and updates its card to the real remaining cooldown.
+Real lethal damage restores the hunter at the normal checkpoint.
+Death and respawn leave no cinematic owner, paused clock or blocked free-look camera.
+Closing presentation restores the free camera, gameplay input and normal time.
+Reloading an already-seen chapter does not replay or strand the arrival reveal.
+A real scene reload preserves saved story progress and leaves one replacement set of camera/listener objects.
+The original save-state source and schema remain byte-for-byte unchanged.
+All three original confession pages remain unchanged.
+No runtime errors, exceptions or failed assertions occurred.
+PASS 397 assertions

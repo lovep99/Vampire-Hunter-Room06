@@ -1,6 +1,6 @@
 # Room 06 · Broken Faith · 破败礼拜堂
 
-2026-12-08 执钟者更新。玩家动作、战斗镜头、字幕和 HUD 延续 FANSHU-0826/Vampire-Hunter 的 `finale/throne-room-20261206` 分支，提交 `4393f58d4506e08fc0bea1d6588b824172a99db1`，参考工程为 `ThroneRoomPrototype`。北殿小 Boss 已独立重做为「赤血守卫·执钟者 / Crimson Keeper · Bell Warden」：使用已有模块化重甲、新钟槌和本章攻击逻辑，不再采用 Elias 的模型与觉醒血锁战。
+2026-12-10 界面与剧情运镜更新；12月8日的独立执钟者战继续保留。玩家动作与自由战斗镜头延续 FANSHU-0826/Vampire-Hunter 的 `finale/throne-room-20261206` 分支，提交 `4393f58d4506e08fc0bea1d6588b824172a99db1`，参考工程为 `ThroneRoomPrototype`。北殿小 Boss 已独立重做为「赤血守卫·执钟者 / Crimson Keeper · Bell Warden」：使用已有模块化重甲、新钟槌和本章攻击逻辑，不再采用 Elias 的模型与觉醒血锁战。
 
 原章节的五片区域、调查线索、誓约、故事对话、四场必打遭遇和存档继续保留。血雾按要求缩短为约 3 米；墙壁或落点不足时会缩短或拒绝施放。
 
@@ -10,6 +10,14 @@
 - 默认简体中文；对话、地图和暂停页可切换 English，并记住选择。
 - 完整重玩：Esc → 重新开始本章… → 确认重置并重新开始。这会重置本章进度，保留语言设置。
 - 在 Unity Hub 添加本仓库根目录（默认克隆名为 `Vampire-Hunter-Room06`），使用 Unity **6000.6.2f1 / URP**。场景 `Assets/Room06/Scenes/Room06_RuinedChapel.unity`。
+
+## 界面与剧情镜头（2026-12-10）
+
+界面采用正式工程序章、第一章与第二章的共同视觉规范：生命、血能和腐化移到左上，罗盘居中，调查日志在右上，血术、药剂与再生状态卡位于右下。I 日志、L 技能与 M 地图采用双页手札；暂停页和对话采用黑金面板。对话正文超过可见高度时可以用滚轮阅读，选项始终保留。
+
+入场、圣泉、誓约祭坛、两翼证物、三页忏悔、血雾学习与出口都有对应的现场镜头。空格只快进当前运镜，不会替你选择誓约、翻页或领取物品；E、数字键与鼠标仍按页面选项推进。Esc 关闭当前页面并回到自由视角。重访已看过的页面使用较短镜头；从远处的日志重读忏悔不会将相机移到地图另一端。战斗中不插入调查镜头。
+
+正式整合工程请使用 Release 的 `Room06-Team-Presentation-v1.2.0.zip`，它针对上游 `72f8ddbc` 保留已有 FormalCombat 操作、统一日志和跨章存档。按包内 README 将项目路径传给 `apply_update.py`，先 `--check`，通过后 `--apply`。独立试玩版仍使用下面的 J/K/F/Q/R 操作；团队补丁使用正式工程的左/右键战斗、C 血雾和 Q 血爆。本机只运行了 Unity 6000.6.2f1，未在 Unity 2022.3.62f3 中完成整合试玩。
 
 ## 操作
 
@@ -75,14 +83,14 @@ T药剂恢复25 HP；G消耗9 BP、增加3腐化，通常恢复26 HP。治疗需
 - 新参考资产在 `Assets/Room06/ReferenceAssets`，使用独立GUID；运行时代码在 `Scripts/Duel` 的 `Room06Duel` 命名空间内。
 - 玩家延续参考 Animator＋Presentation。执钟者改用 `Room06EliteBrain`、`Room06WardenPresentation` 与独立控制器，角色基础来自已有 SopaDopa 模块化重甲，钟槌几何和攻击姿态为本章新增实现。旧 CombatFighter 对这两者仅作章节生命/事件代理；普通血仆和幼生血兽保留适配骨骼的动画。
 - 地图仍由原 `Room06World` partial 文件生成，保留 `Room06Chapter.EnterFrom` / `Leaving` 交接接口。相邻场景填 `previousScene`、`bellScene`、`throneScene`。
-- `Room06-BrokenFaith.unitypackage` 包含依赖与中文字体，目标项目提供自己的URP包。
+- 最新正式团队工程请使用 `Room06-Team-Presentation-v1.2.0.zip`，按包内 README 指定项目路径检查并安装。安装器核对既有源码、自动备份，只更新界面和运镜相关文件。旧版本的完整 `Room06-BrokenFaith.unitypackage` 不适合作为最新正式工程的覆盖更新。
 - 团队副本标注 Unity2022.3.62f3；本机实际验证环境为Unity6000.6.2f1，2022版需另行复核。
 - 存档schema2，语言独立存于 `room06-settings.json`。默认目录 `%USERPROFILE%/AppData/LocalLow/Vampire Hunter/Broken Faith`。
 - 来源与许可见 `Assets/Room06/Documentation/ASSET_PROVENANCE.md`。本轮无需额外下载Sketchfab资产。
 
 ## 验证记录
 
-本次2026-12-08执钟者更新已在真实 Unity Play Mode 通过262项检查，覆盖单血条守卫的三种招式、破势、招架、跳波、冲撞碰墙及原章节回归。Windows成品和资源包的单独核验记录以 [验证说明](VALIDATION.md) 为准。
+本次2026-12-10更新在真实 Unity Play Mode 通过397项UI／镜头检查和262项动作／章节回归，两次进程均以0退出。覆盖多分辨率阅读、技能状态、镜头切换／返回、暂停与死亡清理，以及执钟者三种招式、破势、招架、跳波和冲撞碰墙。Windows成品与团队补丁的单独核验记录以 [验证说明](VALIDATION.md) 为准。
 
 12月7日真实 Unity Play Mode 核心回归 **190 项通过**，Windows 构建成功。当时资源包392个条目与工程逐一核对一致，包内56份C#提取编译通过；176个Windows文件与构建目录逐一核对SHA-256一致。团队工程同步374个源码/资产文件并核对一致。
 

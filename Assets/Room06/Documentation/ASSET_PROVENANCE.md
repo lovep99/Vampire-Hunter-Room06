@@ -1,4 +1,12 @@
-# Room 06 asset provenance · updated 2026-12-08
+# Room 06 asset provenance · updated 2026-12-10
+
+## December 10 shared UI and story-camera revision
+
+The visual reference is the integrated [JeremiahTaorong/Vampire-Hunter](https://github.com/JeremiahTaorong/Vampire-Hunter) main commit `72f8ddbc94a56de29afcca459f2499a2733851c2`. `Room06HUD` and `Room06UiStyle` adapt the layout, colors, procedural panel/icon drawing and leather/parchment algorithms from `Assets/Demo/Scripts/ChapterHudRenderer.cs`, `StoryUi.cs` and `FieldNotesJournal.TomeVisuals.cs`. They retain Room06's own story transactions and actual resource state. The standalone controller keeps its existing keys; the separate formal-project patch preserves the integrated project's bindings and shared journal.
+
+`Room06CinematicDirector` and the explicit owner interface in `Room06Camera` implement chapter-specific shots. Their design follows the upstream `CinematicChapterReveal`, `DemoCamera.Conversation`, `CourtyardEntranceCinematic`, `CourtyardInvestigationScene`, `CourtyardLibraryReveal` and `CryptEntranceCinematic`: establishing shots, evidence framing, restrained pushes, brief transitions and restoration of player framing. The Room06 shot positions and timing are local work. No new dialogue, voice recording, character model or environment pack was imported for this revision.
+
+The English chapter-title font is the upstream `Demo/Resources/ChapterReveal/BebasNeue-Regular.ttf`, copied to `Room06/Resources/Presentation` with a new local GUID. Its 61,400-byte payload matches upstream LFS SHA-256 `08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73`. The SIL OFL and original source note are retained beside it. Only the font was imported from that directory; the source note's prologue ambience is not part of this addition. Chinese uses the existing bundled Noto Sans SC. The formal-project patch uses its already-present ChapterReveal font.
 
 ## December 8 Bell Warden revision
 

@@ -25,8 +25,9 @@ public static class Room06ThirdPersonGate
         ConfigureEditorIndexing(false);
         if(!File.Exists(Room06Build.ScenePath))throw new FileNotFoundException("Build the native third-person chapel scene first.");
         ConfigureAsyncShaderCompilation(false);
-        string output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../.room06-update/warden-20261208/qa-output"));
+        string output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../.room06-update/presentation-20261210/legacy-regression"));
         Directory.CreateDirectory(output);
+        Room06QaResult.ClearPrevious(output);
         Environment.SetEnvironmentVariable("ROOM06_SAVE_DIRECTORY",Path.Combine(output,"save-"+Guid.NewGuid().ToString("N")));
         Environment.SetEnvironmentVariable("ROOM06_THIRDPERSON_QA_OUTPUT",output);
         SessionState.SetBool(Active,true);SessionState.SetBool(Failed,false);
@@ -41,19 +42,26 @@ public static class Room06ThirdPersonGate
         if(!SessionState.GetBool(Active,false))return;
         if(Room06ThirdPersonDriver.Finished)
         {
+            bool ok=Room06ThirdPersonDriver.Passed && !SessionState.GetBool(Failed,false);
+            WriteResult(ok ? 0 : 2,ok ? "completed" : "driver-failure-or-runtime-error");
             SessionState.SetBool(Active,false);
             ConfigureEditorIndexing(true);
             ConfigureAsyncShaderCompilation(true);
-            EditorApplication.Exit(Room06ThirdPersonDriver.Passed && !SessionState.GetBool(Failed,false) ? 0 : 2);
+            EditorApplication.Exit(ok ? 0 : 2);
         }
         else if(EditorApplication.timeSinceStartup>SessionState.GetFloat(Deadline,float.MaxValue))
         {
             Debug.LogError("ROOM06_THIRDPERSON_QA TIMEOUT");SessionState.SetBool(Active,false);
+            WriteResult(3,"timeout");
             ConfigureEditorIndexing(true);ConfigureAsyncShaderCompilation(true);EditorApplication.Exit(3);
         }
         else if(EditorApplication.isPlaying && !UnityEngine.Object.FindFirstObjectByType<Room06ThirdPersonDriver>())
             new GameObject("Native third-person chapter verification").AddComponent<Room06ThirdPersonDriver>();
     }
+    static void WriteResult(int exitCode,string reason)=>Room06QaResult.Write(
+        Environment.GetEnvironmentVariable("ROOM06_THIRDPERSON_QA_OUTPUT"),nameof(Room06ThirdPersonGate),exitCode,
+        Room06ThirdPersonDriver.Finished,Room06ThirdPersonDriver.Passed,SessionState.GetBool(Failed,false),
+        reason,"ThirdPerson-PlayMode.txt");
     // A freshly spawned model can otherwise render the editor's cyan shader
     // compilation placeholder in screenshots. Keep the prior editor preference.
     static void ConfigureAsyncShaderCompilation(bool restore)
